@@ -1,0 +1,760 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Tıbbi Biyokimya 143 Soru | Kombine Filtreli Test</title>
+  <style>
+    :root {
+      --bg:#f4f7fb; --card:#ffffff; --text:#101828; --muted:#667085; --line:#dbe4f0;
+      --primary:#173a8a; --primary2:#2f5bbd; --soft:#edf4ff;
+      --ok:#12633a; --okbg:#e8f7ee; --bad:#a61d35; --badbg:#fdecef;
+      --warn:#7a4f08; --warnbg:#fff7df; --shadow:0 14px 36px rgba(15,23,42,.10);
+      --radius:18px;
+    }
+    * { box-sizing:border-box; }
+    html { scroll-behavior:auto; }
+    body {
+      margin:0; min-height:100vh;
+      font-family:Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+      color:var(--text);
+      background:radial-gradient(circle at 8% 0%, rgba(23,58,138,.13), transparent 28rem),
+                 linear-gradient(180deg,#fff 0%, var(--bg) 56%, #edf3f9 100%);
+      font-size:14px;
+    }
+    .wrap { width:min(1240px, calc(100% - 22px)); margin:14px auto 32px; }
+    .panel {
+      background:rgba(255,255,255,.94); border:1px solid rgba(219,228,240,.96);
+      border-radius:var(--radius); box-shadow:var(--shadow); backdrop-filter:blur(8px);
+    }
+    .hero { display:grid; grid-template-columns:minmax(0,1.2fr) 290px; gap:12px; margin-bottom:12px; }
+    .hero-main { padding:16px 18px; }
+    h1 { margin:0 0 6px; font-size:clamp(22px,3.2vw,34px); line-height:1.08; letter-spacing:-.035em; }
+    .subtitle { margin:0; color:var(--muted); font-size:13px; line-height:1.45; }
+    .chips { display:flex; flex-wrap:wrap; gap:7px; margin-top:10px; }
+    .chip {
+      display:inline-flex; align-items:center; padding:6px 9px; border-radius:999px;
+      font-weight:800; font-size:11.5px; color:var(--primary); background:var(--soft);
+      border:1px solid rgba(23,58,138,.13);
+    }
+    .hero-side { padding:12px; display:grid; grid-template-columns:1fr 1fr; gap:8px; align-content:center; }
+    .metric { border:1px solid var(--line); border-radius:14px; padding:10px; background:#fbfdff; }
+    .metric strong { display:block; font-size:22px; line-height:1; color:var(--primary); letter-spacing:-.03em; }
+    .metric span { display:block; margin-top:4px; color:var(--muted); font-size:11.5px; }
+    .cache-note {
+      display:none; padding:10px 12px; margin-bottom:12px; background:var(--warnbg);
+      color:#573a09; border-color:rgba(122,79,8,.20); line-height:1.45; font-size:12.5px;
+    }
+    .cache-note.show { display:block; }
+    .toolbar { display:flex; align-items:center; justify-content:space-between; gap:10px; padding:10px 12px; margin-bottom:12px; }
+    .progress-shell { flex:1; height:9px; border-radius:999px; border:1px solid var(--line); background:#e8edf5; overflow:hidden; }
+    .progress { height:100%; width:0%; border-radius:999px; background:linear-gradient(90deg,var(--primary),var(--primary2)); transition:width .16s ease; }
+    .counter { color:var(--primary); font-weight:900; min-width:176px; text-align:right; font-size:12.5px; }
+    .layout { display:grid; grid-template-columns:minmax(0,1fr) 340px; gap:12px; align-items:start; }
+    .question-card { padding:16px; }
+    .section {
+      font-weight:900; color:var(--primary); background:var(--soft); border:1px solid rgba(23,58,138,.13);
+      padding:8px 10px; border-radius:12px; line-height:1.28; margin-bottom:9px; font-size:12.8px;
+    }
+    details.meta-box { margin-bottom:10px; border:1px solid var(--line); border-radius:12px; background:#fbfdff; overflow:hidden; }
+    details.meta-box summary { cursor:pointer; padding:8px 10px; color:var(--primary); font-weight:900; font-size:12.5px; user-select:none; }
+    .meta { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:7px; padding:0 10px 10px; color:var(--muted); font-size:11.5px; line-height:1.35; }
+    .meta div { border:1px solid var(--line); border-radius:10px; padding:7px 8px; background:white; overflow-wrap:anywhere; }
+    .meta b { color:#334155; }
+    .question { white-space:pre-wrap; font-weight:850; font-size:clamp(16px,2vw,21px); line-height:1.32; letter-spacing:-.01em; margin:0 0 10px; }
+    .options { display:grid; gap:7px; }
+    .option {
+      border:1px solid var(--line); border-radius:12px; background:#fff; padding:9px 10px;
+      display:grid; grid-template-columns:28px 1fr; gap:9px; align-items:start; cursor:pointer;
+      transition:transform .1s ease, box-shadow .1s ease, border-color .1s ease, background .1s ease;
+    }
+    .option:hover { transform:translateY(-1px); box-shadow:0 6px 14px rgba(15,23,42,.07); border-color:rgba(23,58,138,.28); }
+    .option.answered:hover { transform:none; box-shadow:none; }
+    .option.correct { background:var(--okbg); border-color:rgba(18,99,58,.55); }
+    .option.wrong { background:var(--badbg); border-color:rgba(166,29,53,.50); }
+    .letter {
+      width:26px; height:26px; border-radius:9px; background:var(--soft); border:1px solid rgba(23,58,138,.12);
+      color:var(--primary); display:inline-flex; align-items:center; justify-content:center; font-weight:900; font-size:12px; text-transform:uppercase;
+    }
+    .option.correct .letter { background:#d7f1e0; color:var(--ok); border-color:rgba(18,99,58,.35); }
+    .option.wrong .letter { background:#f8d6dc; color:var(--bad); border-color:rgba(166,29,53,.35); }
+    .option-text { white-space:pre-wrap; line-height:1.32; font-size:13px; }
+    .feedback {
+      display:none; margin-top:9px; padding:9px 10px; border-radius:12px; border:1px solid var(--line);
+      line-height:1.35; white-space:pre-wrap; font-size:12.5px;
+    }
+    .feedback.ok { display:block; background:var(--okbg); color:var(--ok); border-color:rgba(18,99,58,.35); }
+    .feedback.bad { display:block; background:var(--badbg); color:var(--bad); border-color:rgba(166,29,53,.35); }
+    .feedback b { font-weight:900; }
+    .nav { display:flex; justify-content:space-between; gap:8px; border-top:1px solid var(--line); padding-top:11px; margin-top:12px; flex-wrap:wrap; }
+    button {
+      appearance:none; border:0; padding:9px 11px; border-radius:11px; font-weight:900; font-size:12.5px;
+      cursor:pointer; transition:transform .1s ease, opacity .1s ease;
+    }
+    button:hover { transform:translateY(-1px); }
+    button:disabled { opacity:.45; cursor:not-allowed; transform:none; }
+    .primary { color:#fff; background:linear-gradient(90deg,var(--primary),var(--primary2)); }
+    .secondary { color:var(--primary); background:var(--soft); border:1px solid rgba(23,58,138,.13); }
+    .danger { color:var(--bad); background:#fff0f2; border:1px solid rgba(166,29,53,.14); }
+    .side-panel { padding:12px; position:sticky; top:10px; max-height:calc(100vh - 20px); overflow:auto; }
+    .side-title { margin:0 0 8px; color:var(--primary); font-size:14px; letter-spacing:-.02em; }
+    .mini-stats { display:grid; grid-template-columns:1fr 1fr; gap:7px; margin-bottom:11px; }
+    .mini { padding:8px; background:#fbfdff; border:1px solid var(--line); border-radius:12px; display:flex; justify-content:space-between; gap:8px; color:var(--muted); font-size:11.5px; }
+    .mini b { color:var(--text); }
+    .combo-panel {
+      border:1px solid var(--line); background:#fbfdff; border-radius:14px; padding:10px; margin-bottom:12px;
+    }
+    .combo-grid { display:grid; gap:8px; }
+    .select-row label { display:block; font-size:11.5px; color:var(--muted); font-weight:800; margin-bottom:4px; }
+    select, .search {
+      width:100%; padding:8px 9px; border-radius:10px; border:1px solid var(--line);
+      background:#fff; color:#334155; font-weight:750; outline:none; font-size:12px;
+    }
+    .active-filter-summary {
+      margin-top:8px; padding:8px; border-radius:10px; background:var(--soft); color:var(--primary);
+      font-size:11.5px; line-height:1.35; border:1px solid rgba(23,58,138,.13);
+    }
+    .filter-actions { display:grid; grid-template-columns:1fr 1fr; gap:6px; margin-top:8px; }
+    .quick-block { margin-bottom:12px; }
+    .button-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px; }
+    .filter-btn {
+      padding:7px 7px; border-radius:10px; border:1px solid var(--line); background:#fff; color:#334155;
+      font-weight:800; font-size:11px; text-align:center;
+    }
+    .filter-btn.active { background:var(--soft); color:var(--primary); border-color:rgba(23,58,138,.35); box-shadow:0 4px 10px rgba(23,58,138,.08); }
+    .filter-btn.wide { grid-column:1 / -1; }
+    .jump-grid { display:grid; grid-template-columns:repeat(6,1fr); gap:5px; max-height:260px; overflow:auto; padding-right:2px; }
+    .jump { padding:6px 0; border-radius:8px; border:1px solid var(--line); background:#fff; color:#334155; font-weight:900; text-align:center; cursor:pointer; font-size:11px; }
+    .jump.active { background:var(--soft); color:var(--primary); border-color:rgba(23,58,138,.35); }
+    .jump.done-ok { background:var(--okbg); color:var(--ok); border-color:rgba(18,99,58,.35); }
+    .jump.done-bad { background:var(--badbg); color:var(--bad); border-color:rgba(166,29,53,.35); }
+    .results { display:none; padding:16px; margin-top:12px; }
+    .result-head { display:grid; grid-template-columns:128px 1fr; gap:14px; align-items:center; }
+    .score-circle { width:118px; height:118px; border-radius:50%; display:grid; place-items:center; background:conic-gradient(var(--primary) 0deg,#e8edf5 0deg); position:relative; }
+    .score-circle::after { content:""; position:absolute; inset:10px; border-radius:50%; background:#fff; border:1px solid var(--line); }
+    .score-text { position:relative; z-index:1; font-size:25px; font-weight:950; color:var(--primary); }
+    .result-summary h2 { margin:0 0 6px; font-size:22px; letter-spacing:-.025em; }
+    .review { display:grid; gap:8px; margin-top:12px; }
+    .review-item { padding:10px; border:1px solid var(--line); border-radius:13px; background:#fff; line-height:1.4; font-size:12px; }
+    .review-item .q { font-weight:800; white-space:pre-wrap; margin-bottom:5px; }
+    .small { color:var(--muted); font-size:11px; line-height:1.35; }
+    .hidden { display:none !important; }
+    @media (max-width:980px) {
+      .hero,.layout,.result-head { grid-template-columns:1fr; }
+      .side-panel { position:static; max-height:none; }
+      .toolbar { align-items:stretch; flex-direction:column; }
+      .counter { text-align:left; }
+    }
+    @media (max-width:680px) {
+      .meta { grid-template-columns:1fr; }
+      .hero-side { grid-template-columns:1fr 1fr; }
+      .button-grid { grid-template-columns:1fr; }
+      .jump-grid { grid-template-columns:repeat(5,1fr); }
+    }
+    @media (max-width:560px) {
+      .wrap { width:min(100% - 14px,1240px); margin-top:8px; }
+      .hero-main,.question-card,.results { padding:12px; }
+      .option { grid-template-columns:26px 1fr; padding:8px; }
+      .letter { width:24px; height:24px; }
+      button { flex:1; }
+      h1 { font-size:22px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <section class="hero">
+      <div class="panel hero-main">
+        <h1>Tıbbi Biyokimya Çıkmış Soru Havuzu</h1>
+        <p class="subtitle">
+          143 soru; kurul, yıl, hoca, konu, hedef ve kaynak bilgileriyle. Kombine filtre paneli sayesinde aynı anda kurul + yıl + hoca + arama kullanarak spesifik soruları çekebilirsin.
+        </p>
+        <div class="chips">
+          <span class="chip">143 soru</span>
+          <span class="chip">Kurul + yıl + hoca birlikte</span>
+          <span class="chip">Arama ile daraltma</span>
+          <span class="chip">Önbellekli ilerleme</span>
+        </div>
+      </div>
+      <aside class="panel hero-side">
+        <div class="metric"><strong id="heroTotal">143</strong><span>Filtredeki soru</span></div>
+        <div class="metric"><strong id="heroScore">0%</strong><span>Anlık başarı</span></div>
+      </aside>
+    </section>
+
+    <section class="panel cache-note" id="cacheNote">
+      <b>Önbellek:</b> Önceki çözüm durumun yüklendi. Tüm kayıtları silmek için “Önbelleği temizle” butonunu kullanabilirsin.
+    </section>
+
+    <section class="panel toolbar">
+      <div class="progress-shell"><div class="progress" id="progress"></div></div>
+      <div class="counter" id="counter">Soru 1 / 143</div>
+    </section>
+
+    <section class="layout" id="testArea">
+      <article class="panel question-card">
+        <div class="section" id="section"></div>
+        <details class="meta-box" id="metaDetails">
+          <summary>Kurul / yıl / hoca / hedef / kaynak bilgilerini göster</summary>
+          <div class="meta" id="meta"></div>
+        </details>
+        <h2 class="question" id="question"></h2>
+        <div class="options" id="options"></div>
+        <div class="feedback" id="feedback"></div>
+        <div class="nav">
+          <button class="secondary" id="prevBtn">Önceki</button>
+          <button class="danger" id="clearCacheBtn">Önbelleği temizle</button>
+          <button class="secondary" id="resetVisibleBtn">Filtre cevaplarını sıfırla</button>
+          <button class="primary" id="nextBtn">Sonraki</button>
+        </div>
+      </article>
+
+      <aside class="panel side-panel">
+        <h3 class="side-title">Durum</h3>
+        <div class="mini-stats">
+          <div class="mini"><span>Cevaplanan</span><b id="answeredCount">0</b></div>
+          <div class="mini"><span>Doğru</span><b id="correctCount">0</b></div>
+          <div class="mini"><span>Yanlış</span><b id="wrongCount">0</b></div>
+          <div class="mini"><span>Boş</span><b id="emptyCount">0</b></div>
+        </div>
+
+        <div class="combo-panel">
+          <h3 class="side-title">Kombine filtre</h3>
+          <div class="combo-grid">
+            <div class="select-row">
+              <label for="kurulSelect">Kurul</label>
+              <select id="kurulSelect"></select>
+            </div>
+            <div class="select-row">
+              <label for="yearSelect">Yıl</label>
+              <select id="yearSelect"></select>
+            </div>
+            <div class="select-row">
+              <label for="teacherSelect">Hoca</label>
+              <select id="teacherSelect"></select>
+            </div>
+            <div class="select-row">
+              <label for="searchInput">Soru / konu / hedef / kaynak araması</label>
+              <input class="search" id="searchInput" placeholder="Örn: warfarin, glikojen, CRP..." />
+            </div>
+          </div>
+          <div class="active-filter-summary" id="activeFilterSummary"></div>
+          <div class="filter-actions">
+            <button class="secondary" id="clearFiltersBtn">Filtreleri temizle</button>
+            <button class="primary" id="goFirstFilteredBtn">İlk soruya git</button>
+          </div>
+        </div>
+
+        <details class="quick-block">
+          <summary class="side-title" style="cursor:pointer;">Hızlı kategori tuşları</summary>
+          <div style="height:8px;"></div>
+          <h3 class="side-title">Kurul</h3>
+          <div class="button-grid" id="kurulButtons"></div>
+          <div style="height:10px;"></div>
+          <h3 class="side-title">Yıl</h3>
+          <div class="button-grid" id="yearButtons"></div>
+          <div style="height:10px;"></div>
+          <h3 class="side-title">Hoca</h3>
+          <div class="button-grid" id="teacherButtons"></div>
+        </details>
+
+        <h3 class="side-title">Sorular</h3>
+        <div class="jump-grid" id="jumpGrid"></div>
+      </aside>
+    </section>
+
+    <section class="panel results" id="results">
+      <div class="result-head">
+        <div class="score-circle" id="scoreCircle"><div class="score-text" id="scoreText">0%</div></div>
+        <div class="result-summary">
+          <h2>Test Sonucu</h2>
+          <p class="subtitle" id="resultSubtitle"></p>
+          <div class="nav" style="border-top:0; padding-top:8px; margin-top:8px;">
+            <button class="secondary" id="hideResultBtn">Sonucu gizle</button>
+            <button class="primary" id="reviewToggleBtn">Cevap dökümünü göster</button>
+          </div>
+        </div>
+      </div>
+      <div class="review hidden" id="review"></div>
+    </section>
+  </main>
+
+  <script>
+    const questions = [{"id": "q1", "globalNo": 1, "sourceNo": "1", "kurul": "Kurul 1", "kurulSinav": "Kurul 1 / Kurul sorusu", "year": "2025-2026", "teacher": "Kazanım dosyasında net eşleşme yok", "target": "Eşleşme belirsiz - Hemoliz belirteçleri", "source": "biyokimya_2025_2026_soru_derlemesi_whatsapp_slayt_dogrulanmis_v1.pdf; Kurul 1 Çıkmışları 2025-26_260509_204510.pdf, s. 3; BiyokimyaOzetler.pdf - Protein Metabolizması Bozuklukları Dayanak sayfa: yaklaşık s. 26-30; Soru metni tamamlandı", "topic": "Hemoliz belirteçleri", "question": "Hemoliz sonucunda kanda aşağıdakilerden hangisinin düzeyi azalır?", "options": ["Haptoglobin", "Albümin", "Transferrin", "Serüloplazmin", "Prealbümin"], "letters": ["A", "B", "C", "D", "E"], "correct": 0, "correctLetter": "A", "correctText": "Haptoglobin"}, {"id": "q2", "globalNo": 2, "sourceNo": "2", "kurul": "Kurul 1", "kurulSinav": "Kurul 1 / Kurul sorusu", "year": "2025-2026", "teacher": "Dr. Öğr. Ü. Mehmet KARA", "target": "TIP211.37.1 - KOAGULASYON VE FİBRİNOLİZ", "source": "KURUL 1 SORU CEVAPLARI.pptx (görsel metin)", "topic": "Hemostaz", "question": "Aşağıdakilerden hangisi, normal koşullarda hasarsız (intakt) vasküler endotelin hemostaz üzerindeki fizyolojik antitrombotik etkileri arasında yer almaz?", "options": ["Prostasiklin (PGI₂) sentezi", "Trombomodulin ekspresyonu", "Doku plazminojen aktivatörü (t-PA) sentezi", "Heparan sülfat proteoglikanları", "Doku faktörü (TF) sentezi"], "letters": ["A", "B", "C", "D", "E"], "correct": 4, "correctLetter": "E", "correctText": "Doku faktörü (TF) sentezi"}, {"id": "q3", "globalNo": 3, "sourceNo": "3", "kurul": "Kurul 1", "kurulSinav": "Kurul 1 / Kurul sorusu", "year": "2025-2026", "teacher": "Dr. Öğr. Ü. Mehmet KARA", "target": "TIP211.37.1 - KOAGULASYON VE FİBRİNOLİZ", "source": "cikmis_sorular_duzeltilmis_sikli_renkli.pdf, sayfa 224: Konu: Hemostaz | Kaynak: Biyokimya Çıkmışları 25-26_260524_160430 (1).pdf s.1 | Güven: Yüksek | Önem: 9/10", "topic": "Hemostaz", "question": "Hasarsız/intakt vasküler endotelin fizyolojik antitrombotik etkileri arasında\nhangisi yer almaz?", "options": ["Prostasiklin (PGI₂) sentezi", "Trombomodulin ekspresyonu", "Doku plazminojen aktivatörü (t-PA) sentezi", "Heparan sülfat proteoglikanları", "Doku faktörü (TF) sentezi"], "letters": ["A", "B", "C", "D", "E"], "correct": 4, "correctLetter": "E", "correctText": "Doku faktörü (TF) sentezi"}, {"id": "q4", "globalNo": 4, "sourceNo": "4", "kurul": "Kurul 1", "kurulSinav": "Kurul 1 / Kurul sorusu", "year": "2025-2026", "teacher": "Dr. Öğr. Ü. Mehmet KARA", "target": "TIP211.37.1 - KOAGULASYON VE FİBRİNOLİZ", "source": "KURUL 1 SORU CEVAPLARI.pptx (görsel metin) | cikmis_sorular_duzeltilmis_sikli_renkli.pdf, sayfa 223: Konu: Hemostaz | Kaynak: Biyokimya Çıkmışları 25-26_260524_160430 (1).pdf s.1 | Güven: Yüksek | Önem: 9/10", "topic": "Hemostaz", "question": "Trombosit yoğun granüllerinde aşağıdakilerden hangisi bulunmaz?", "options": ["ADP", "Serotonin", "Kalsiyum", "Tromboksan A2", "Polifosfat"], "letters": ["A", "B", "C", "D", "E"], "correct": 3, "correctLetter": "D", "correctText": "Tromboksan A2"}, {"id": "q5", "globalNo": 5, "sourceNo": "5", "kurul": "Kurul 1", "kurulSinav": "Kurul 1 / Kurul sorusu", "year": "2025-2026", "teacher": "Dr. Öğr. Ü. Mehmet KARA", "target": "TIP211.37.1 - KOAGULASYON VE FİBRİNOLİZ", "source": "KURUL 1 SORU CEVAPLARI.pptx (görsel metin)", "topic": "K vitaminine bağlı faktörler", "question": "Atriyal fibrilasyon nedeniyle warfarin başlanan bir hastada, ilacın karaciğerde bazı pıhtılaşma faktörlerinin γ-karboksilasyonunu bozması nedeniyle PT/INR önce uzar. Aşağıdaki faktörlerden hangisinin aktivitesi warfarinden doğrudan etkilenmez?", "options": ["Faktör II", "Faktör VII", "Faktör IX", "Faktör X", "Faktör VIII"], "letters": ["A", "B", "C", "D", "E"], "correct": 4, "correctLetter": "E", "correctText": "Faktör VIII"}, {"id": "q6", "globalNo": 6, "sourceNo": "6", "kurul": "Kurul 1", "kurulSinav": "Kurul 1 / Kurul sorusu", "year": "2025-2026", "teacher": "Dr. Öğr. Ü. Mehmet KARA", "target": "TIP211.37.1 - KOAGULASYON VE FİBRİNOLİZ", "source": "cikmis_sorular_duzeltilmis_sikli_renkli.pdf, sayfa 225: Konu: K vitaminine bağlı faktörler | Kaynak: Biyokimya Çıkmışları 25-26_260524_160430 (1).pdf s.2 | Güven: Yüksek |", "topic": "K vitaminine bağlı faktörler", "question": "Warfarin, bazı pıhtılaşma faktörlerinin γ-karboksilasyonunu bozar.\nAşağıdaki faktörlerden hangisi warfarinden doğrudan etkilenmez?", "options": ["Faktör II", "Faktör VII", "Faktör IX", "Faktör X", "Faktör VIII"], "letters": ["A", "B", "C", "D", "E"], "correct": 4, "correctLetter": "E", "correctText": "Faktör VIII"}, {"id": "q7", "globalNo": 7, "sourceNo": "7", "kurul": "Kurul 1", "kurulSinav": "Kurul 1 / Kurul sorusu", "year": "2025-2026", "teacher": "Dr. Öğr. Ü. Mehmet KARA", "target": "TIP211.37.1 - KOAGULASYON VE FİBRİNOLİZ", "source": "biyokimya_2025_2026_soru_derlemesi_whatsapp_slayt_dogrulanmis_v1.pdf; Kurul 1 Çıkmışları 2025-26_260509_204510.pdf, s. 2; Koagülasyon/Trombosit biyokimyası - trombosit aktivasyonu Dayanak sayfa: ilgili trombosit; Eksik/hatırlama formatındaki şıklar tamamlandı", "topic": "Trombosit granülleri", "question": "Aşağıdakilerden hangisi trombosit yoğun granüllerinde depolanan maddelerden biri\ndeğildir?", "options": ["ADP", "Polifosfat", "Serotonin", "Kalsiyum", "Tromboksan A2"], "letters": ["A", "B", "C", "D", "E"], "correct": 4, "correctLetter": "E", "correctText": "Tromboksan A2"}, {"id": "q8", "globalNo": 8, "sourceNo": "8", "kurul": "Kurul 1", "kurulSinav": "Kurul 1 / Kurul sorusu", "year": "2025-2026", "teacher": "Dr. Öğr. Ü. Mehmet KARA", "target": "TIP211.37.1 - KOAGULASYON VE FİBRİNOLİZ", "source": "biyokimya_2025_2026_soru_derlemesi_whatsapp_slayt_dogrulanmis_v1.pdf; Kurul 1 Çıkmışları 2025-26_260509_204510.pdf, s. 3; BiyokimyaOzetler.pdf - Protein/Pıhtılaşma bozuklukları Dayanak sayfa: yaklaşık s. 29-31; Eksik E şıkkı slayt mantığıyla tamamlandı", "topic": "Vitamin K bağımlı pıhtılaşma faktörleri", "question": "Warfarin/dikumarol etkisinde aşağıdaki faktörlerden hangilerinin\nγ-karboksilasyonu ve fonksiyonel sentezi bozulur?", "options": ["Yalnız faktör II", "Faktör II ve VII", "Faktör II, VII, IX ve X", "Yalnız faktör X", "Faktör V ve VIII"], "letters": ["A", "B", "C", "D", "E"], "correct": 2, "correctLetter": "C", "correctText": "Faktör II, VII, IX ve X"}, {"id": "q9", "globalNo": 9, "sourceNo": "9", "kurul": "Kurul 1", "kurulSinav": "Kurul 1 / Kurul sorusu", "year": "2025-2026", "teacher": "Prof. Dr. Eyüp ALTINÖZ", "target": "TIP211.37.2 - ERİTROSİT BİYOKİMYASI VE HEMOGLOBİN SENTEZİ", "source": "biyokimya_2025_2026_soru_derlemesi_whatsapp_slayt_dogrulanmis_v1.pdf; Kurul 1 Çıkmışları 2025-26_260509_204510.pdf, s. 3; Eritrosit/hemoglobin biyokimyası - methemoglobin redüksiyonu Dayanak sayfa: ilgili eritrosit; OCR metni düzeltilip soru tamamlandı", "topic": "Eritrosit metabolizması - Methemoglobin indirgenmesi", "question": "Eritrositte methemoglobinin fizyolojik olarak tekrar hemoglobine indirgenmesinde\nesas kullanılan indirgen güç hangisidir?", "options": ["NADH", "NADPH", "FADH₂", "GTP", "Koenzim A"], "letters": ["A", "B", "C", "D", "E"], "correct": 0, "correctLetter": "A", "correctText": "NADH"}, {"id": "q10", "globalNo": 10, "sourceNo": "10", "kurul": "Kurul 1", "kurulSinav": "Kurul 1 / Kurul sorusu", "year": "2025-2026", "teacher": "Prof. Dr. Eyüp ALTINÖZ", "target": "TIP211.37.2 - ERİTROSİT BİYOKİMYASI VE HEMOGLOBİN SENTEZİ", "source": "cikmis_sorular_duzeltilmis_sikli_renkli.pdf, sayfa 228: Konu: Methemoglobin | Kaynak: Biyokimya Çıkmışları 25-26_260524_160430 (1).pdf s.3 | Güven: Yüksek | Önem: 8/10", "topic": "Methemoglobin", "question": "Eritrositte methemoglobinin fizyolojik indirgenmesinde temel kullanılan\nredükleyici sistem hangisidir?", "options": ["NADH", "NADPH", "FADH₂", "GTP", "Koenzim A"], "letters": ["A", "B", "C", "D", "E"], "correct": 0, "correctLetter": "A", "correctText": "NADH"}, {"id": "q11", "globalNo": 11, "sourceNo": "11", "kurul": "Kurul 1", "kurulSinav": "Kurul 1 / Kurul sorusu", "year": "2025-2026", "teacher": "Prof. Dr. Eyüp ALTINÖZ", "target": "TIP211.37.3 - ATEROSKLEROZ, MYOKARD İNFARKTÜSÜ VE TANI KRİTERLERİ", "source": "biyokimya_2025_2026_soru_derlemesi_whatsapp_slayt_dogrulanmis_v1.pdf; Kurul 1 Çıkmışları 2025-26_260509_204510.pdf, s. 3; Biyokimya_K5.pdf - Klinik Enzimoloji / Lp-PLA2 Dayanak sayfa: s. 14; Öncüllü soru düzenlendi", "topic": "Aterosklerotik plak belirteçleri", "question": "I. CRP\nII. Troponin\nIII. Lp-PLA2\nIV. Miyeloperoksidaz (MPO). Yukarıdakilerden hangileri\naterosklerotik plak inflamasyonu/instabilitesi ile ilişkilidir?", "options": ["Yalnız II", "I ve II", "I, III ve IV", "II ve III", "I, II, III ve IV"], "letters": ["A", "B", "C", "D", "E"], "correct": 2, "correctLetter": "C", "correctText": "I, III ve IV"}, {"id": "q12", "globalNo": 12, "sourceNo": "12", "kurul": "Kurul 1", "kurulSinav": "Kurul 1 / Kurul sorusu", "year": "2025-2026", "teacher": "Prof. Dr. Eyüp ALTINÖZ", "target": "TIP211.37.3 - ATEROSKLEROZ, MYOKARD İNFARKTÜSÜ VE TANI KRİTERLERİ", "source": "cikmis_sorular_duzeltilmis_sikli_renkli.pdf, sayfa 229: Konu: Ateroskleroz belirteçleri | Kaynak: Biyokimya Çıkmışları 25-26_260524_160430 (1).pdf s.3 | Güven: Orta | Önem:", "topic": "Ateroskleroz belirteçleri", "question": "Aşağıdakilerden hangileri aterosklerotik plak oluşumu/inflamasyonu ile ilişkili\nbelirteçlerdir?\n\nI. CRP\nII. Troponin\nIII. Lp-PLA2\nIV. MPO", "options": ["I, III ve IV", "Yalnız II", "I ve II", "II, III ve IV", "I, II, III ve IV"], "letters": ["A", "B", "C", "D", "E"], "correct": 0, "correctLetter": "A", "correctText": "I, III ve IV"}, {"id": "q13", "globalNo": 13, "sourceNo": "13", "kurul": "Kurul 1", "kurulSinav": "Kurul 1 / Kurul sorusu", "year": "2025-2026", "teacher": "Dr. Öğr. Ü. Mehmet KARA", "target": "TIP211.37.4 - HEMOGLOBİNOPATİLER", "source": "biyokimya_2025_2026_soru_derlemesi_whatsapp_slayt_dogrulanmis_v1.pdf; Kurul 1 Çıkmışları 2025-26_260509_204510.pdf, s. 2; BiyokimyaOzetler.pdf - Protein/Hemoglobin metabolizması bozuklukları Dayanak sayfa: yaklaşık; Soru metni düzeltilip şıklandırıldı", "topic": "Hemoglobinopati - Orak hücreli anemi", "question": "Orak hücreli anemide beta-globin zincirinde hangi amino asit değişimi görülür?", "options": ["Glutamik asit → Valin", "Valin → Glutamik asit", "Glutamik asit → Lizin", "Fenilalanin → Tirozin", "Lizin → Arjinin"], "letters": ["A", "B", "C", "D", "E"], "correct": 0, "correctLetter": "A", "correctText": "Glutamik asit → Valin"}, {"id": "q14", "globalNo": 14, "sourceNo": "14", "kurul": "Kurul 1", "kurulSinav": "Kurul 1 / Kurul sorusu", "year": "2025-2026", "teacher": "Dr. Öğr. Ü. Mehmet KARA", "target": "TIP211.37.4 - HEMOGLOBİNOPATİLER", "source": "cikmis_sorular_duzeltilmis_sikli_renkli.pdf, sayfa 226: Konu: Hemoglobinopatiler | Kaynak: Biyokimya Çıkmışları 25-26_260524_160430 (1).pdf s.2 | Güven: Yüksek | Önem:", "topic": "Hemoglobinopatiler", "question": "Orak hücreli anemide HbS oluşumuna yol açan beta-globin 6. amino asit\ndeğişimi hangisidir?", "options": ["Val → Glu", "Glu → Val", "Glu → Lys", "Val → Lys", "His → Val"], "letters": ["A", "B", "C", "D", "E"], "correct": 1, "correctLetter": "B", "correctText": "Glu → Val"}, {"id": "q15", "globalNo": 15, "sourceNo": "15", "kurul": "Kurul 1", "kurulSinav": "Kurul 1 / Kurul sorusu", "year": "2025-2026", "teacher": "Dr. Öğr. Ü. Mehmet KARA", "target": "TIP211.37.4 - HEMOGLOBİNOPATİLER", "source": "KURUL 1 SORU CEVAPLARI.pptx (görsel metin)", "topic": "Hemoglobinopatiler", "question": "Orak hücreli anemi (Hb S), HBB genindeki tek baz değişikliği sonucu beta-globin zincirinin 6. amino asidinde bir missense mutasyonla oluşur. Bu mutasyon hangi amino asit değişimine yol açar?", "options": ["Val → Glu", "Glu → Val", "Glu → Lys", "Val → Lys", "His → Val"], "letters": ["A", "B", "C", "D", "E"], "correct": 1, "correctLetter": "B", "correctText": "Glu → Val"}, {"id": "q16", "globalNo": 16, "sourceNo": "16", "kurul": "Kurul 1", "kurulSinav": "Kurul 1 / Kurul sorusu", "year": "2025-2026", "teacher": "Dr. Öğr. Ü. Mehmet KARA", "target": "TIP211.37.6 - AKUT FAZ YANITI", "source": "cikmis_sorular_duzeltilmis_sikli_renkli.pdf, sayfa 227: Konu: Akut faz proteinleri | Kaynak: Biyokimya Çıkmışları 25-26_260524_160430 (1).pdf s.3 | Güven: Yüksek | Önem:", "topic": "Akut faz proteinleri", "question": "Klinikte pozitif akut faz belirteci olarak kullanılan protein hangisidir?", "options": ["Transferrin", "Albumin", "Transtiretin", "C-reaktif protein", "Prealbumin"], "letters": ["A", "B", "C", "D", "E"], "correct": 3, "correctLetter": "D", "correctText": "C-reaktif protein"}, {"id": "q17", "globalNo": 17, "sourceNo": "17", "kurul": "Kurul 1", "kurulSinav": "Kurul 1 / Kurul sorusu", "year": "2025-2026", "teacher": "Dr. Öğr. Ü. Mehmet KARA", "target": "TIP211.37.6 - AKUT FAZ YANITI", "source": "KURUL 1 SORU CEVAPLARI.pptx (görsel metin)", "topic": "Akut faz proteinleri", "question": "Aşağıdakilerden hangisi klinikte pozitif akut faz belirteci olarak kullanılan bir proteindir?", "options": ["Transferrin", "Albümin", "Transtiretin", "C-reaktif protein", "Prealbümin"], "letters": ["A", "B", "C", "D", "E"], "correct": 3, "correctLetter": "D", "correctText": "C-reaktif protein"}, {"id": "q18", "globalNo": 18, "sourceNo": "18", "kurul": "Kurul 1", "kurulSinav": "Kurul 1 / Kurul sorusu", "year": "2025-2026", "teacher": "Dr. Öğr. Ü. Mehmet KARA", "target": "TIP211.37.6 - AKUT FAZ YANITI", "source": "biyokimya_2025_2026_soru_derlemesi_whatsapp_slayt_dogrulanmis_v1.pdf; Kurul 1 Çıkmışları 2025-26_260509_204510.pdf, s. 2; BiyokimyaOzetler.pdf - Protein Metabolizması Bozuklukları Dayanak sayfa: yaklaşık s. 26-30; Şıklar slayt mantığıyla tamamlandı", "topic": "Akut faz proteinleri", "question": "Aşağıdakilerden hangisi pozitif akut faz proteinidir?", "options": ["CRP", "Albümin", "Transferrin", "Prealbümin", "Retinol bağlayıcı protein"], "letters": ["A", "B", "C", "D", "E"], "correct": 0, "correctLetter": "A", "correctText": "CRP"}, {"id": "q19", "globalNo": 19, "sourceNo": "1", "kurul": "Kurul 2", "kurulSinav": "Kurul 2 / Kurul sorusu", "year": "2025-2026", "teacher": "Kazanım dosyasında net eşleşme yok", "target": "Eşleşme belirsiz - Aminoasit metabolizma hastalıkları", "source": "biyokimya_2025_2026_soru_derlemesi_whatsapp_slayt_dogrulanmis_v1.pdf; Kurul 2 Çıkmışları 2025-26_260509_215348.pdf, s. 16; BiyokimyaOzetler.pdf - Aminoasit Metabolizması Bozuklukları Dayanak sayfa: yaklaşık s. 32-37; OCR öncülleri düzeltilip şıklandırıldı", "topic": "Aminoasit metabolizma hastalıkları", "question": "Aşağıdaki aminoasit-hastalık eşleştirmelerinden hangisi yanlıştır?", "options": ["FIGLU artışı - histidin/folat metabolizması", "Sistinüri - sistin taşları", "Primer hiperoksalüri - glisin/glikoksilat metabolizması", "Fenilketonüri - tirozin birikimi", "Akçaağaç şurubu idrar hastalığı - dallı zincirli aminoasitler"], "letters": ["A", "B", "C", "D", "E"], "correct": 3, "correctLetter": "D", "correctText": "Fenilketonüri - tirozin birikimi"}, {"id": "q20", "globalNo": 20, "sourceNo": "2", "kurul": "Kurul 2", "kurulSinav": "Kurul 2 / Kurul sorusu", "year": "2025-2026", "teacher": "Kazanım dosyasında net eşleşme yok", "target": "Eşleşme belirsiz - Demir metabolizması", "source": "cikmis_sorular_duzeltilmis_sikli_renkli.pdf, sayfa 243: Konu: Demir metabolizması | Kaynak: Biyokimya Çıkmışları 25-26_260524_160430 (1).pdf s.8 | Güven: Yüksek | Önem:", "topic": "Demir metabolizması", "question": "Askorbik asidin demir emilimini artırmasının temel biyokimyasal gerekçesi\nhangisidir?", "options": ["Fe²⁺’yi Fe³⁺’e okside eder.", "Duodenal sitokrom b aracılığıyla Fe³⁺’ün Fe²⁺’ye indirgenmesine elektron sağlar.", "Ferroportini lizozomda parçalar.", "Hepcidin sentezini artırır.", "Hem demirini haptokorrine bağlar."], "letters": ["A", "B", "C", "D", "E"], "correct": 1, "correctLetter": "B", "correctText": "Duodenal sitokrom b aracılığıyla Fe³⁺’ün Fe²⁺’ye indirgenmesine elektron sağlar."}, {"id": "q21", "globalNo": 21, "sourceNo": "3", "kurul": "Kurul 2", "kurulSinav": "Kurul 2 / Kurul sorusu", "year": "2025-2026", "teacher": "Prof. Dr. Tahir KAHRAMAN", "target": "TIP212.37.1 - GLİKOJEN SENTEZ VE YIKILIMI", "source": "cikmis_sorular_duzeltilmis_sikli_renkli.pdf, sayfa 241: Konu: Glikojen depo hastalıkları | Kaynak: Biyokimya Çıkmışları 25-26_260524_160430 (1).pdf s.7 | Güven: Yüksek |", "topic": "Glikojen depo hastalıkları", "question": "Pompe hastalığının temel nedeni hangisidir?", "options": ["Lizozomal asit alfa-glukozidaz eksikliği", "Glikojen fosforilaz eksikliği", "Glukoz-6-fosfataz eksikliği", "Debranching enzim eksikliği", "Fosfofruktokinaz eksikliği"], "letters": ["A", "B", "C", "D", "E"], "correct": 0, "correctLetter": "A", "correctText": "Lizozomal asit alfa-glukozidaz eksikliği"}, {"id": "q22", "globalNo": 22, "sourceNo": "4", "kurul": "Kurul 2", "kurulSinav": "Kurul 2 / Kurul sorusu", "year": "2025-2026", "teacher": "Prof. Dr. Tahir KAHRAMAN", "target": "TIP212.37.1 - GLİKOJEN SENTEZ VE YIKILIMI", "source": "biyokimya_2025_2026_soru_derlemesi_whatsapp_slayt_dogrulanmis_v1.pdf; Kurul 2 Çıkmışları 2025-26_260509_215348.pdf + WhatsApp, s. 13, 17; BiyokimyaOzetler.pdf - Glikojen ve Glikojenoliz Dayanak sayfa: yaklaşık s. 18-20; WhatsApp ile doğrulandı, soru tamamlandı", "topic": "Glikojen depo hastalıkları - Pompe", "question": "Pompe hastalığının temel biyokimyasal nedeni nedir?", "options": ["Glukoz-6-fosfataz eksikliği", "Lizozomal alfa-1,4-glukozidaz/asit maltaz eksikliği", "Kas glikojen fosforilaz eksikliği", "Dal kırıcı enzim eksikliği", "Dal yapıcı enzim eksikliği"], "letters": ["A", "B", "C", "D", "E"], "correct": 1, "correctLetter": "B", "correctText": "Lizozomal alfa-1,4-glukozidaz/asit maltaz eksikliği"}, {"id": "q23", "globalNo": 23, "sourceNo": "5", "kurul": "Kurul 2", "kurulSinav": "Kurul 2 / Kurul sorusu", "year": "2025-2026", "teacher": "Prof. Dr. Tahir KAHRAMAN", "target": "TIP212.37.1 - GLİKOJEN SENTEZ VE YIKILIMI", "source": "cikmis_sorular_duzeltilmis_sikli_renkli.pdf, sayfa 230: Konu: Glikojen metabolizması | Kaynak: Biyokimya Çıkmışları 25-26_260524_160430 (1).pdf s.4 | Güven: Yüksek | Önem:", "topic": "Glikojen metabolizması", "question": "Glikojenolizde dallanma noktasındaki alfa-1,6 bağının son glukoz birimini\nkoparan enzim hangisidir?", "options": ["Fosfoglukomutaz", "Glukotransferaz", "Glukokinaz", "Amilo-alfa-1,6-glukozidaz", "Glikojen sentaz"], "letters": ["A", "B", "C", "D", "E"], "correct": 3, "correctLetter": "D", "correctText": "Amilo-alfa-1,6-glukozidaz"}, {"id": "q24", "globalNo": 24, "sourceNo": "6", "kurul": "Kurul 2", "kurulSinav": "Kurul 2 / Kurul sorusu", "year": "2025-2026", "teacher": "Prof. Dr. Tahir KAHRAMAN", "target": "TIP212.37.1 - GLİKOJEN SENTEZ VE YIKILIMI", "source": "cikmis_sorular_duzeltilmis_sikli_renkli.pdf, sayfa 231: Konu: Glikojen metabolizması | Kaynak: Biyokimya Çıkmışları 25-26_260524_160430 (1).pdf s.4 | Güven: Yüksek | Önem:", "topic": "Glikojen metabolizması", "question": "Karaciğerde glikojenolizin kan glukozuna katkı sağlayan son ürünü\nhangisidir?", "options": ["Glukoz-6-fosfat", "Glukoz-1-fosfat", "UDP-glukoz", "Serbest glukoz", "Fruktoz-1-fosfat"], "letters": ["A", "B", "C", "D", "E"], "correct": 3, "correctLetter": "D", "correctText": "Serbest glukoz"}, {"id": "q25", "globalNo": 25, "sourceNo": "7", "kurul": "Kurul 2", "kurulSinav": "Kurul 2 / Kurul sorusu", "year": "2025-2026", "teacher": "Prof. Dr. Tahir KAHRAMAN", "target": "TIP212.37.1 - GLİKOJEN SENTEZ VE YIKILIMI", "source": "biyokimya_2025_2026_soru_derlemesi_whatsapp_slayt_dogrulanmis_v1.pdf; Kurul 2 Çıkmışları 2025-26_260509_215348.pdf, s. 14; BiyokimyaOzetler.pdf - Glikojen ve Glikojenoliz Dayanak sayfa: yaklaşık s. 18-20; OCR metni düzeltilmiştir", "topic": "Glikojenden glikoliz ATP verimi", "question": "Glikojenden elde edilen glukoz-6-fosfatın glikoliz yoluyla pirüvat/laktata kadar\nyıkımında net kaç ATP kazanılır?", "options": ["1", "2", "3", "4", "5"], "letters": ["A", "B", "C", "D", "E"], "correct": 2, "correctLetter": "C", "correctText": "3 ATP"}, {"id": "q26", "globalNo": 26, "sourceNo": "8", "kurul": "Kurul 2", "kurulSinav": "Kurul 2 / Kurul sorusu", "year": "2025-2026", "teacher": "Prof. Dr. Tahir KAHRAMAN", "target": "TIP212.37.1 - GLİKOJEN SENTEZ VE YIKILIMI", "source": "biyokimya_2025_2026_soru_derlemesi_whatsapp_slayt_dogrulanmis_v1.pdf; Kurul 2 Çıkmışları 2025-26_260509_215348.pdf, s. 13-14; BiyokimyaOzetler.pdf - Glikojen ve Glikojenoliz Dayanak sayfa: yaklaşık s. 18-20; OCR’de eksik şıklar tamamlandı", "topic": "Glikojenoliz - Dal kırıcı enzim", "question": "Glikojenolizde dallanma noktasındaki alfa-1,6 glikozidik bağda kalan son glukoz\nkalıntısını koparan enzim aktivitesi hangisidir?", "options": ["Fosfoglukomutaz", "Glukan transferaz", "Alfa-1,6-glukozidaz", "Glukokinaz", "Glikojen sentaz"], "letters": ["A", "B", "C", "D", "E"], "correct": 2, "correctLetter": "C", "correctText": "Alfa-1,6-glukozidaz"}, {"id": "q27", "globalNo": 27, "sourceNo": "9", "kurul": "Kurul 2", "kurulSinav": "Kurul 2 / Kurul sorusu", "year": "2025-2026", "teacher": "Prof. Dr. Tahir KAHRAMAN", "target": "TIP212.37.1 - GLİKOJEN SENTEZ VE YIKILIMI", "source": "biyokimya_2025_2026_soru_derlemesi_whatsapp_slayt_dogrulanmis_v1.pdf; Kurul 2 Çıkmışları 2025-26_260509_215348.pdf, s. 14; BiyokimyaOzetler.pdf - Glikojen ve Glikojenoliz Dayanak sayfa: yaklaşık s. 18-20; Düzeltilmiş soru", "topic": "Karaciğerde glikojenoliz", "question": "Karaciğerde glikojenolizin son ürünü aşağıdakilerden hangisidir?", "options": ["Glukoz-6-fosfat", "Glukoz-1-fosfat", "UDP-glukoz", "Serbest glukoz", "Laktat"], "letters": ["A", "B", "C", "D", "E"], "correct": 3, "correctLetter": "D", "correctText": "Serbest glukoz"}, {"id": "q28", "globalNo": 28, "sourceNo": "10", "kurul": "Kurul 2", "kurulSinav": "Kurul 2 / Kurul sorusu", "year": "2025-2026", "teacher": "Dr. Öğr. Ü. Mehmet KARA", "target": "TIP212.37.10 - FOLİK ASİT B12 VİTAMİN METABOLİZMASI VE BOZUKLUKLARI", "source": "D2K2_MKARA_TIBBİ BİYOKİMYA.docx", "topic": "FOLİK ASİT B12 VİTAMİN METABOLİZMASI VE BOZUKLUKLARI", "question": "Hızla bölünen hücrelerde folat döngüsünü etkileyen bir antifolat ilacın (ör. kemoterapötik) temel hedefi olan enzim hangisidir?", "options": ["Timidilat sentaz", "Metiyonin sentaz", "7,8-dihidrofolat redüktaz", "SHMT", "MTHFR"], "letters": ["A", "B", "C", "D", "E"], "correct": 2, "correctLetter": "C", "correctText": "7,8-dihidrofolat redüktaz"}, {"id": "q29", "globalNo": 29, "sourceNo": "11", "kurul": "Kurul 2", "kurulSinav": "Kurul 2 / Kurul sorusu", "year": "2025-2026", "teacher": "Dr. Öğr. Ü. Mehmet KARA", "target": "TIP212.37.10 - FOLİK ASİT B12 VİTAMİN METABOLİZMASI VE BOZUKLUKLARI", "source": "cikmis_sorular_duzeltilmis_sikli_renkli.pdf, sayfa 242: Konu: Folat metabolizması | Kaynak: Biyokimya Çıkmışları 25-26_260524_160430 (1).pdf s.7 | Güven: Yüksek | Önem:", "topic": "Folat metabolizması", "question": "Hızla bölünen hücrelerde folat döngüsünü etkileyen antifolat ilaçların temel\nhedeflerinden biri olan enzim hangisidir?", "options": ["Timidilat sentaz", "Metiyonin sentaz", "Dihidrofolat redüktaz", "SHMT", "MTHFR"], "letters": ["A", "B", "C", "D", "E"], "correct": 2, "correctLetter": "C", "correctText": "Dihidrofolat redüktaz"}, {"id": "q30", "globalNo": 30, "sourceNo": "12", "kurul": "Kurul 2", "kurulSinav": "Kurul 2 / Kurul sorusu", "year": "2025-2026", "teacher": "Dr. Öğr. Ü. Mehmet KARA", "target": "TIP212.37.10 - FOLİK ASİT B12 VİTAMİN METABOLİZMASI VE BOZUKLUKLARI", "source": "biyokimya_2025_2026_soru_derlemesi_whatsapp_slayt_dogrulanmis_v1.pdf; Kurul 2 Çıkmışları 2025-26_260509_215348.pdf + WhatsApp, s. 17; BiyokimyaOzetler.pdf - B9 Metabolizması Bozuklukları Dayanak sayfa: yaklaşık s. 43-49; WhatsApp ile doğrulandı", "topic": "Folat metabolizması", "question": "Metotreksatın folat metabolizmasında inhibe ettiği temel enzim hangisidir?", "options": ["Dihidrofolat redüktaz (DHFR)", "Timidilat sentaz", "Metiyonin sentaz", "Serin hidroksimetiltransferaz", "MTHFR"], "letters": ["A", "B", "C", "D", "E"], "correct": 0, "correctLetter": "A", "correctText": "Dihidrofolat redüktaz (DHFR)"}, {"id": "q31", "globalNo": 31, "sourceNo": "13", "kurul": "Kurul 2", "kurulSinav": "Kurul 2 / Kurul sorusu", "year": "2025-2026", "teacher": "Dr. Öğr. Ü. Mehmet KARA", "target": "TIP212.37.12 - SAFRA OLUŞUMU", "source": "D2K2_MKARA_TIBBİ BİYOKİMYA.docx", "topic": "SAFRA OLUŞUMU", "question": "Sekonder safra asitlerinin oluşumunda temel dönüşüm mekanizması aşağıdakilerden hangisidir?", "options": ["Karaciğerde glisin/taurin ile konjugasyon", "Bağırsakta mikrobiyal enzimlerin primer safra asitleri üzerinde dönüşüm yapması", "Pankreas proteazlarının safra tuzlarını hidrolize etmesi", "Böbrekte safra asitlerinin oksidasyonu", "Eritrositlerde safra asidi sentezi"], "letters": ["A", "B", "C", "D", "E"], "correct": 1, "correctLetter": "B", "correctText": "Bağırsakta mikrobiyal enzimlerin primer safra asitleri üzerinde dönüşüm yapması"}, {"id": "q32", "globalNo": 32, "sourceNo": "14", "kurul": "Kurul 2", "kurulSinav": "Kurul 2 / Kurul sorusu", "year": "2025-2026", "teacher": "Dr. Öğr. Ü. Mehmet KARA", "target": "TIP212.37.12 - SAFRA OLUŞUMU", "source": "biyokimya_2025_2026_soru_derlemesi_whatsapp_slayt_dogrulanmis_v1.pdf; Kurul 2 Çıkmışları 2025-26_260509_215348.pdf, s. 15; BiyokimyaOzetler.pdf - Safra Metabolizması Dayanak sayfa: yaklaşık s. 50-58; Fizyoloji satırı ile biyokimya satırı aynı kavramı destekliyor", "topic": "Safra asitleri", "question": "Sekonder safra asitleri başlıca hangi mekanizma ile oluşur?", "options": ["Karaciğerde 7-alfa-hidroksilaz ile kolesterolden doğrudan sentez", "Bağırsak bakterilerinin primer safra asitlerini modifiye etmesi", "Pankreas lipazının safra tuzlarını hidrolizi", "Safra kesesinde kalsiyumla çökelme", "Renal tübüllerde konjugasyon"], "letters": ["A", "B", "C", "D", "E"], "correct": 1, "correctLetter": "B", "correctText": "Bağırsak bakterilerinin primer safra asitlerini modifiye etmesi"}, {"id": "q33", "globalNo": 33, "sourceNo": "15", "kurul": "Kurul 2", "kurulSinav": "Kurul 2 / Kurul sorusu", "year": "2025-2026", "teacher": "Dr. Öğr. Ü. Mehmet KARA", "target": "TIP212.37.12 - SAFRA OLUŞUMU", "source": "cikmis_sorular_duzeltilmis_sikli_renkli.pdf, sayfa 240: Konu: Safra asitleri | Kaynak: Biyokimya Çıkmışları 25-26_260524_160430 (1).pdf s.7 | Güven: Yüksek | Önem: 8/10", "topic": "Safra asitleri", "question": "Sekonder safra asitlerinin oluşumunda temel dönüşüm mekanizması\nhangisidir?", "options": ["Karaciğerde glisin/taurin ile konjugasyon", "Bağırsakta mikrobiyal enzimlerin primer safra asitleri üzerinde dönüşüm yapması", "Pankreas proteazlarının safra tuzlarını hidrolize etmesi", "Böbrekte safra asitlerinin oksidasyonu", "Eritrositlerde safra asidi sentezi"], "letters": ["A", "B", "C", "D", "E"], "correct": 1, "correctLetter": "B", "correctText": "Bağırsakta mikrobiyal enzimlerin primer safra asitleri üzerinde dönüşüm yapması"}, {"id": "q34", "globalNo": 34, "sourceNo": "16", "kurul": "Kurul 2", "kurulSinav": "Kurul 2 / Kurul sorusu", "year": "2025-2026", "teacher": "Prof. Dr. Eyüp ALTINÖZ", "target": "TIP212.37.2 - KARBONHİDRAT METABOLİZMA BOZUKLUKLARI VE DİABETES MELLİTUS TANI TESTLERİ", "source": "cikmis_sorular_duzeltilmis_sikli_renkli.pdf, sayfa 237: Konu: Fruktoz metabolizması | Kaynak: Biyokimya Çıkmışları 25-26_260524_160430 (1).pdf s.6 | Güven: Yüksek | Önem:", "topic": "Fruktoz metabolizması", "question": "Herediter fruktoz intoleransında fruktoz-1-fosfat birikiminin primer etkisi\nhangisidir?", "options": ["İnorganik fosfat tükenmesi", "Ketogenez artışı", "NAD/NADH artışı", "Riboz-5-fosfat artışı", "Glukoneogenez artışı"], "letters": ["A", "B", "C", "D", "E"], "correct": 0, "correctLetter": "A", "correctText": "İnorganik fosfat tükenmesi"}, {"id": "q35", "globalNo": 35, "sourceNo": "17", "kurul": "Kurul 2", "kurulSinav": "Kurul 2 / Kurul sorusu", "year": "2025-2026", "teacher": "Prof. Dr. Eyüp ALTINÖZ", "target": "TIP212.37.2 - KARBONHİDRAT METABOLİZMA BOZUKLUKLARI VE DİABETES MELLİTUS TANI TESTLERİ", "source": "biyokimya_2025_2026_soru_derlemesi_whatsapp_slayt_dogrulanmis_v1.pdf; Kurul 2 Çıkmışları 2025-26_260509_215348.pdf, s. 16; BiyokimyaOzetler.pdf - Karbonhidrat metabolizması / çıkmış notu Dayanak sayfa: ilgili; OCR metni düzeltilmiştir", "topic": "Herediter fruktoz intoleransı", "question": "Herediter fruktoz intoleransında fruktoz-1-fosfat birikiminin primer etkisi hangisidir?", "options": ["İnorganik fosfat tükenmesi", "Ketogenez artışı", "NAD+/NADH oranının artması", "Riboz-5-fosfat artışı", "Glukoneogenezin artması"], "letters": ["A", "B", "C", "D", "E"], "correct": 0, "correctLetter": "A", "correctText": "İnorganik fosfat tükenmesi"}, {"id": "q36", "globalNo": 36, "sourceNo": "18", "kurul": "Kurul 2", "kurulSinav": "Kurul 2 / Kurul sorusu", "year": "2025-2026", "teacher": "Prof. Dr. Eyüp ALTINÖZ", "target": "TIP212.37.2 - KARBONHİDRAT METABOLİZMA BOZUKLUKLARI VE DİABETES MELLİTUS TANI TESTLERİ", "source": "biyokimya_2025_2026_soru_derlemesi_whatsapp_slayt_dogrulanmis_v1.pdf; Kurul 2 Çıkmışları 2025-26_260509_215348.pdf + WhatsApp, s. 16-17; Biyokimya Hormon.pdf - Hormonların salınımı ve hedef etkileri Dayanak sayfa: s. 4, s. 14-16; WhatsApp ve OCR ile yakalandı, şıklar tamamlandı", "topic": "İnkretinler ve insülin sekresyonu", "question": "Karbonhidrat içeriği yüksek bir öğün sonrası pankreas beta hücresinden insülin\nsalınımını artıran inkretinlerden biri hangisidir?", "options": ["GIP", "Kortizol", "Somatostatin", "ADH", "Kalsitonin"], "letters": ["A", "B", "C", "D", "E"], "correct": 0, "correctLetter": "A", "correctText": "GIP"}, {"id": "q37", "globalNo": 37, "sourceNo": "19", "kurul": "Kurul 2", "kurulSinav": "Kurul 2 / Kurul sorusu", "year": "2025-2026", "teacher": "Prof. Dr. Tahir KAHRAMAN", "target": "TIP212.37.3 - GLUKONEOGENEZ", "source": "cikmis_sorular_duzeltilmis_sikli_renkli.pdf, sayfa 232: Konu: Glikoliz | Kaynak: Biyokimya Çıkmışları 25-26_260524_160430 (1).pdf s.4 | Güven: Orta | Önem: 7/10", "topic": "Glikoliz", "question": "Glukoz-6-fosfattan başlayıp laktata kadar ilerleyen glikolizde net kaç ATP\nelde edilir?", "options": ["1", "2", "3", "4", "5"], "letters": ["A", "B", "C", "D", "E"], "correct": 2, "correctLetter": "C", "correctText": "3"}, {"id": "q38", "globalNo": 38, "sourceNo": "20", "kurul": "Kurul 2", "kurulSinav": "Kurul 2 / Kurul sorusu", "year": "2025-2026", "teacher": "Prof. Dr. Tahir KAHRAMAN", "target": "TIP212.37.3 - GLUKONEOGENEZ", "source": "cikmis_sorular_duzeltilmis_sikli_renkli.pdf, sayfa 233: Konu: Glukoneogenez | Kaynak: Biyokimya Çıkmışları 25-26_260524_160430 (1).pdf s.5 | Güven: Yüksek | Önem: 7/10", "topic": "Glukoneogenez", "question": "Aşağıdakilerden hangisi glukoneogenezde substrat olarak kullanılamaz?", "options": ["Laktat", "Pirüvat", "Alanin", "Aseton", "Gliserol"], "letters": ["A", "B", "C", "D", "E"], "correct": 3, "correctLetter": "D", "correctText": "Aseton"}, {"id": "q39", "globalNo": 39, "sourceNo": "21", "kurul": "Kurul 2", "kurulSinav": "Kurul 2 / Kurul sorusu", "year": "2025-2026", "teacher": "Prof. Dr. Tahir KAHRAMAN", "target": "TIP212.37.3 - GLUKONEOGENEZ", "source": "cikmis_sorular_duzeltilmis_sikli_renkli.pdf, sayfa 234: Konu: Glukoneogenez | Kaynak: Biyokimya Çıkmışları 25-26_260524_160430 (1).pdf s.5 | Güven: Yüksek | Önem: 7/10", "topic": "Glukoneogenez", "question": "Glukoneogenezde en önemli glukojenik amino asitlerden biri hangisidir?", "options": ["Alanin", "Lösin", "Lizin", "Triptofan", "Fenilalanin"], "letters": ["A", "B", "C", "D", "E"], "correct": 0, "correctLetter": "A", "correctText": "Alanin"}, {"id": "q40", "globalNo": 40, "sourceNo": "22", "kurul": "Kurul 2", "kurulSinav": "Kurul 2 / Kurul sorusu", "year": "2025-2026", "teacher": "Prof. Dr. Tahir KAHRAMAN", "target": "TIP212.37.3 - GLUKONEOGENEZ", "source": "biyokimya_2025_2026_soru_derlemesi_whatsapp_slayt_dogrulanmis_v1.pdf; Kurul 2 Çıkmışları 2025-26_260509_215348.pdf, s. 15; BiyokimyaOzetler.pdf - Glukoneogenez Dayanak sayfa: yaklaşık s. 2-4; Düzeltilmiş soru", "topic": "Glukoneogenez - aminoasit substratı", "question": "Glukoneogenezde en önemli aminoasit substratı hangisidir?", "options": ["Alanin", "Lösin", "Lizin", "Triptofan", "Fenilalanin"], "letters": ["A", "B", "C", "D", "E"], "correct": 0, "correctLetter": "A", "correctText": "Alanin"}, {"id": "q41", "globalNo": 41, "sourceNo": "23", "kurul": "Kurul 2", "kurulSinav": "Kurul 2 / Kurul sorusu", "year": "2025-2026", "teacher": "Prof. Dr. Tahir KAHRAMAN", "target": "TIP212.37.3 - GLUKONEOGENEZ", "source": "biyokimya_2025_2026_soru_derlemesi_whatsapp_slayt_dogrulanmis_v1.pdf; Kurul 2 Çıkmışları 2025-26_260509_215348.pdf, s. 15; BiyokimyaOzetler.pdf - Glukoneogenez Dayanak sayfa: yaklaşık s. 1-5; OCR’de “aseton” görüldü; biyokimyasal ilkeye göre şıklandırıldı", "topic": "Glukoneogenez substratları", "question": "Aşağıdakilerden hangisi net glukoneogenez kaynağı olarak kullanılamaz?", "options": ["Laktat", "Pirüvat", "Alanin", "Gliserol", "Asetil-CoA"], "letters": ["A", "B", "C", "D", "E"], "correct": 4, "correctLetter": "E", "correctText": "Asetil-CoA"}, {"id": "q42", "globalNo": 42, "sourceNo": "24", "kurul": "Kurul 2", "kurulSinav": "Kurul 2 / Kurul sorusu", "year": "2025-2026", "teacher": "Prof. Dr. Eyüp ALTINÖZ", "target": "TIP212.37.4 - LİPİD METABOLİZMASI", "source": "biyokimya_2025_2026_soru_derlemesi_whatsapp_slayt_dogrulanmis_v1.pdf; Kurul 2 Çıkmışları 2025-26_260509_215348.pdf, s. 16; BiyokimyaOzetler.pdf - Lipoprotein metabolizması Dayanak sayfa: yaklaşık s. 6-11; OCR’de “ABCAT” görülmüş; doğru kavram SR-B1 olarak düzeltildi", "topic": "HDL ve ters kolesterol taşınması", "question": "Karaciğerde HDL kolesterol esterlerini tanıyan/alan başlıca reseptör hangisidir?", "options": ["ABCA1", "SR-B1", "LDL reseptörü", "LCAT", "CETP"], "letters": ["A", "B", "C", "D", "E"], "correct": 1, "correctLetter": "B", "correctText": "SR-B1"}, {"id": "q43", "globalNo": 43, "sourceNo": "25", "kurul": "Kurul 2", "kurulSinav": "Kurul 2 / Kurul sorusu", "year": "2025-2026", "teacher": "Prof. Dr. Eyüp ALTINÖZ", "target": "TIP212.37.4 - LİPİD METABOLİZMASI", "source": "cikmis_sorular_duzeltilmis_sikli_renkli.pdf, sayfa 238: Konu: Lipoprotein metabolizması | Kaynak: Biyokimya Çıkmışları 25-26_260524_160430 (1).pdf s.6 | Güven: Orta | Önem:", "topic": "Lipoprotein metabolizması", "question": "Karaciğerde HDL’yi tanıyan başlıca reseptör hangisidir?", "options": ["ABCA1", "SR-BI", "LDL reseptörü", "NPC1L1", "CD36"], "letters": ["A", "B", "C", "D", "E"], "correct": 1, "correctLetter": "B", "correctText": "SR-BI"}, {"id": "q44", "globalNo": 44, "sourceNo": "26", "kurul": "Kurul 2", "kurulSinav": "Kurul 2 / Kurul sorusu", "year": "2025-2026", "teacher": "Prof. Dr. Eyüp ALTINÖZ", "target": "TIP212.37.5 - ALKOL METABOLİZMASI VE BİYOKİMYASAL ETKİLERİ", "source": "cikmis_sorular_duzeltilmis_sikli_renkli.pdf, sayfa 236: Konu: Alkol metabolizması | Kaynak: Biyokimya Çıkmışları 25-26_260524_160430 (1).pdf s.5 | Güven: Orta | Önem: 7/10", "topic": "Alkol metabolizması", "question": "Kronik alkolizmde azalması beklenenler hangileridir?\n\nI. SIRT1 aktivitesi\nII. Kan\nyağ asidi düzeyi\nIII. ROS\nIV. Pirüvat dehidrogenaz aktivitesi", "options": ["I ve IV", "I, II ve IV", "II ve III", "Yalnız III", "I, II, III ve IV"], "letters": ["A", "B", "C", "D", "E"], "correct": 0, "correctLetter": "A", "correctText": "I ve IV"}, {"id": "q45", "globalNo": 45, "sourceNo": "27", "kurul": "Kurul 2", "kurulSinav": "Kurul 2 / Kurul sorusu", "year": "2025-2026", "teacher": "Prof. Dr. Tahir KAHRAMAN", "target": "TIP212.37.6 - LİPİD METABOLİZMA BOZUKLUKLARI", "source": "biyokimya_2025_2026_soru_derlemesi_whatsapp_slayt_dogrulanmis_v1.pdf; Kurul 2 Çıkmışları 2025-26_260509_215348.pdf, s. 14; BiyokimyaOzetler.pdf - Lipit Metabolizma Bozuklukları Dayanak sayfa: yaklaşık s. 12-17; Şıklar tamamlandı", "topic": "Sfingolipidozlar", "question": "Aşağıdakilerden hangisi sfingolipidoz hastalıklarından biri değildir?", "options": ["Tay-Sachs hastalığı", "Gaucher hastalığı", "Niemann-Pick hastalığı", "Fabry hastalığı", "I-cell hastalığı"], "letters": ["A", "B", "C", "D", "E"], "correct": 4, "correctLetter": "E", "correctText": "I-cell hastalığı"}, {"id": "q46", "globalNo": 46, "sourceNo": "28", "kurul": "Kurul 2", "kurulSinav": "Kurul 2 / Kurul sorusu", "year": "2025-2026", "teacher": "Prof. Dr. Tahir KAHRAMAN", "target": "TIP212.37.7 - KSENOBİYOTİK METABOLİZMASI", "source": "biyokimya_2025_2026_soru_derlemesi_whatsapp_slayt_dogrulanmis_v1.pdf; Kurul 2 Çıkmışları 2025-26_260509_215348.pdf, s. 15; BiyokimyaOzetler.pdf - Ksenobiyotik Metabolizması Dayanak sayfa: yaklaşık s. 21-24; Düzeltilmiş soru", "topic": "Ksenobiyotik metabolizması - Sitokrom P450", "question": "Ksenobiyotik metabolizmasında sitokrom P450 sisteminin oksidasyon reaksiyonlarında\nkullandığı indirgen güç hangisidir?", "options": ["ATP", "UTP", "GTP", "NADPH", "FADH₂"], "letters": ["A", "B", "C", "D", "E"], "correct": 3, "correctLetter": "D", "correctText": "NADPH"}, {"id": "q47", "globalNo": 47, "sourceNo": "29", "kurul": "Kurul 2", "kurulSinav": "Kurul 2 / Kurul sorusu", "year": "2025-2026", "teacher": "Prof. Dr. Tahir KAHRAMAN", "target": "TIP212.37.7 - KSENOBİYOTİK METABOLİZMASI", "source": "cikmis_sorular_duzeltilmis_sikli_renkli.pdf, sayfa 235: Konu: Sitokrom P450 | Kaynak: Biyokimya Çıkmışları 25-26_260524_160430 (1).pdf s.5 | Güven: Yüksek | Önem: 8/10", "topic": "Sitokrom P450", "question": "Ksenobiyotik metabolizmasında sitokrom P450 sistemi için temel indirgen\neşdeğer/enerji kaynağı hangisidir?", "options": ["ATP", "UTP", "GTP", "NADPH", "FAD"], "letters": ["A", "B", "C", "D", "E"], "correct": 3, "correctLetter": "D", "correctText": "NADPH"}, {"id": "q48", "globalNo": 48, "sourceNo": "30", "kurul": "Kurul 2", "kurulSinav": "Kurul 2 / Kurul sorusu", "year": "2025-2026", "teacher": "Dr. Öğr. Ü. Mehmet KARA", "target": "TIP212.37.8 - PROTEİN VE A.ASİT METAB. BOZ.", "source": "cikmis_sorular_duzeltilmis_sikli_renkli.pdf, sayfa 239: Konu: Aminoasit metabolizması | Kaynak: Biyokimya Çıkmışları 25-26_260524_160430 (1).pdf s.6 | Güven: Yüksek |", "topic": "Aminoasit metabolizması", "question": "Amino asit-hastalık eşleştirmelerinden hangileri yanlıştır?\n\nI. Formiminoglutamik asidüri - histidin\nII. Homosistinüri - sistein\nIII. Sarkosinemi - glisin\nIV. Fenilketonüri - tirozin", "options": ["II ve IV", "I ve III", "Yalnız I", "Yalnız IV", "I, II, III ve IV"], "letters": ["A", "B", "C", "D", "E"], "correct": 0, "correctLetter": "A", "correctText": "II ve IV"}, {"id": "q49", "globalNo": 49, "sourceNo": "31", "kurul": "Kurul 2", "kurulSinav": "Kurul 2 / Kurul sorusu", "year": "2025-2026", "teacher": "Dr. Öğr. Ü. Mehmet KARA", "target": "TIP212.37.8 - PROTEİN VE A.ASİT METAB. BOZ.", "source": "cikmis_sorular_duzeltilmis_sikli_renkli.pdf, sayfa 244: Konu: Malnütrisyon | Kaynak: Biyokimya Çıkmışları 25-26_260524_160430 (1).pdf s.9 | Güven: Orta | Önem: 7/10", "topic": "Malnütrisyon", "question": "Kwashiorkor ve marasmus karşılaştırıldığında her iki tabloda da birlikte\ngörülebilecek ortak bulgu çifti hangisidir?", "options": ["Demir eksikliği anemisi + metabolik asidoz", "Belirgin ödem + yağlı karaciğer", "Yaygın ödem + belirgin hepatomegali", "Subkutan yağ kaybı + old man görünümü", "Hiperkolesterolemi + metabolik alkaloz"], "letters": ["A", "B", "C", "D", "E"], "correct": 0, "correctLetter": "A", "correctText": "Demir eksikliği anemisi + metabolik asidoz"}, {"id": "q50", "globalNo": 50, "sourceNo": "32", "kurul": "Kurul 2", "kurulSinav": "Kurul 2 / Kurul sorusu", "year": "2025-2026", "teacher": "Dr. Öğr. Ü. Mehmet KARA", "target": "TIP212.37.8 - PROTEİN VE A.ASİT METAB. BOZ.", "source": "D2K2_MKARA_TIBBİ BİYOKİMYA.docx", "topic": "PROTEİN VE A.ASİT METAB. BOZ.", "question": "Aşağıda verilen aminoasit – hastalık eşleştirmelerinden hangisi yanlıştır?\n\nI. Formiminoglutamik asidüri – Histidin\nII. Homosistinüri – Sistein\nIII. Sarkosinemi – Glisin\nIV. Fenilketonüri - Tirozin", "options": ["Yalnız I ve III", "Yalnız II ve IV", "Yalnız I, II ve III", "Yalnız IV", "I, II, III ve IV"], "letters": ["A", "B", "C", "D", "E"], "correct": 1, "correctLetter": "B", "correctText": "Yalnız II ve IV"}, {"id": "q51", "globalNo": 51, "sourceNo": "33", "kurul": "Kurul 2", "kurulSinav": "Kurul 2 / Kurul sorusu", "year": "2025-2026", "teacher": "Dr. Öğr. Ü. Mehmet KARA", "target": "TIP212.37.8 - PROTEİN VE A.ASİT METAB. BOZ.", "source": "D2K2_MKARA_TIBBİ BİYOKİMYA.docx", "topic": "PROTEİN VE A.ASİT METAB. BOZ.", "question": "Protein-enerji malnutrisyonu tabloları olan kwashiorkor ve marasmus karşılaştırıldığında, aşağıdakilerden hangisi her iki tabloda da birlikte görülebilecek ortak bulgu çiftidir?", "options": ["Demir eksikliği anemisi + metabolik asidoz", "Hipoalbüminemiye bağlı belirgin ödem + yağlı karaciğer", "Yaygın ödem + belirgin hepatomegali", "Subkutan yağ dokusunda belirgin kayıp + “old man” görünümü", "Hiperkolesterolemi + metabolik alkaloz"], "letters": ["A", "B", "C", "D", "E"], "correct": 0, "correctLetter": "A", "correctText": "Demir eksikliği anemisi + metabolik asidoz"}, {"id": "q52", "globalNo": 52, "sourceNo": "34", "kurul": "Kurul 2", "kurulSinav": "Kurul 2 / Kurul sorusu", "year": "2025-2026", "teacher": "Dr. Öğr. Ü. Mehmet KARA", "target": "TIP212.37.8 - PROTEİN VE A.ASİT METAB. BOZ.", "source": "biyokimya_2025_2026_soru_derlemesi_whatsapp_slayt_dogrulanmis_v1.pdf; Kurul 2 Çıkmışları 2025-26_260509_215348.pdf, s. 15; BiyokimyaOzetler.pdf - Protein Metabolizması Bozuklukları Dayanak sayfa: yaklaşık s. 30-31; Düzeltilmiş soru", "topic": "Protein-enerji malnütrisyonu", "question": "Kwashiorkor ve marasmus için ortak görülebilen bulgu çifti hangisidir?", "options": ["Demir eksikliği anemisi + metabolik asidoz", "Hiperürisemi + hemokromatoz", "Hiperkalsemi + alkaloz", "Hiperalbüminemi + ödem", "Hiperglisemi + ketonüri"], "letters": ["A", "B", "C", "D", "E"], "correct": 0, "correctLetter": "A", "correctText": "Demir eksikliği anemisi + metabolik asidoz"}, {"id": "q53", "globalNo": 53, "sourceNo": "35", "kurul": "Kurul 2", "kurulSinav": "Kurul 2 / Kurul sorusu", "year": "2025-2026", "teacher": "Dr. Öğr. Ü. Mehmet KARA", "target": "TIP212.37.9 - TIP212.37.9DEMİR METABOLİZMASI VE BOZUKLUKLARI", "source": "D2K2_MKARA_TIBBİ BİYOKİMYA.docx", "topic": "TIP212.37.9DEMİR METABOLİZMASI VE BOZUKLUKLARI", "question": "Askorbik asidin demir emilimini artırmasının temel biyokimyasal gerekçesi aşağıdakilerden hangisidir?", "options": ["Fe²⁺’yi Fe³⁺’e okside ederek transferrine bağlanmayı azaltır", "Duodenal sitokrom b aracılığıyla Fe³⁺’ün Fe²⁺’ye indirgenmesine elektron sağlar", "Ferroportini lizozomda parçalayarak demir çıkışını artırır", "Hepcidin sentezini artırarak demirin enterosit içinde kalmasını sağlar", "Hem demirini haptokorrine bağlar"], "letters": ["A", "B", "C", "D", "E"], "correct": 1, "correctLetter": "B", "correctText": "Duodenal sitokrom b aracılığıyla Fe³⁺’ün Fe²⁺’ye indirgenmesine elektron sağlar"}, {"id": "q54", "globalNo": 54, "sourceNo": "1", "kurul": "Kurul 3", "kurulSinav": "Kurul 3 / Kurul sorusu", "year": "2025-2026", "teacher": "Kazanım dosyasında net eşleşme yok", "target": "Eşleşme belirsiz - Proksimal tübül geri emilimi", "source": "biyokimya_2025_2026_soru_derlemesi_whatsapp_slayt_dogrulanmis_v1.pdf; Kurul 3 Çıkmışları 2025-26_260217_230853.pdf, s. 2; İdrar biyokimyası / renal tübüler fonksiyon Dayanak sayfa: Kurul 3 idrar biyokimyası slaytları; Hatırlama formatı şıklandırıldı", "topic": "Proksimal tübül geri emilimi", "question": "Normal plazma düzeylerinde proksimal tübülden neredeyse tamamen geri emilen\nmadde hangisidir?", "options": ["Glukoz", "Kreatinin", "Üre", "İnülin", "Ürik asit"], "letters": ["A", "B", "C", "D", "E"], "correct": 0, "correctLetter": "A", "correctText": "Glukoz"}, {"id": "q55", "globalNo": 55, "sourceNo": "2", "kurul": "Kurul 3", "kurulSinav": "Kurul 3 / Kurul sorusu", "year": "2025-2026", "teacher": "Prof. Dr. Eyüp ALTINÖZ", "target": "TIP213.37.1 - HORMONLARIN ETKİ MEKANİZMASI", "source": "biyokimya_2025_2026_soru_derlemesi_whatsapp_slayt_dogrulanmis_v1.pdf; Kurul 3 Çıkmışları 2025-26_260217_230853.pdf, s. 3; Biyokimya Hormon.pdf - cAMP yolu Dayanak sayfa: s. 34 ve s. 39; Doğrudan slaytla doğrulandı", "topic": "Adenilat siklaz", "question": "Adenilat siklaz enziminin aktivitesi için gerekli iyon/kofaktör hangisidir?", "options": ["Magnezyum", "Klor", "Demir", "Bakır", "Selenyum"], "letters": ["A", "B", "C", "D", "E"], "correct": 0, "correctLetter": "A", "correctText": "Magnezyum"}, {"id": "q56", "globalNo": 56, "sourceNo": "3", "kurul": "Kurul 3", "kurulSinav": "Kurul 3 / Kurul sorusu", "year": "2025-2026", "teacher": "Prof. Dr. Eyüp ALTINÖZ", "target": "TIP213.37.1 - HORMONLARIN ETKİ MEKANİZMASI", "source": "biyokimya_2025_2026_soru_derlemesi_whatsapp_slayt_dogrulanmis_v1.pdf; Kurul 3 Çıkmışları 2025-26_260217_230853.pdf, s. 2-3; Biyokimya Hormon.pdf - Etki mekanizmalarına göre hormonlar Dayanak sayfa: s. 30 ve s. 45; Öncül eksikleri kaynakla tamamlandı", "topic": "G proteinleri - Gi yolu", "question": "Alfa-2 adrenerjik reseptör ve somatostatin reseptör aktivasyonu hücre içinde hangi G\nprotein yolunu kullanır?", "options": ["Gs - adenilat siklaz aktivasyonu", "Gi - adenilat siklaz inhibisyonu", "Gq - fosfolipaz C aktivasyonu", "JAK-STAT aktivasyonu", "Reseptör tirozin kinaz aktivasyonu"], "letters": ["A", "B", "C", "D", "E"], "correct": 1, "correctLetter": "B", "correctText": "Gi - adenilat siklaz inhibisyonu"}, {"id": "q57", "globalNo": 57, "sourceNo": "4", "kurul": "Kurul 3", "kurulSinav": "Kurul 3 / Kurul sorusu", "year": "2025-2026", "teacher": "Prof. Dr. Eyüp ALTINÖZ", "target": "TIP213.37.1 - HORMONLARIN ETKİ MEKANİZMASI", "source": "biyokimya_2025_2026_soru_derlemesi_whatsapp_slayt_dogrulanmis_v1.pdf; Kurul 3 Çıkmışları 2025-26_260217_230853.pdf, s. 3; Biyokimya Hormon.pdf - Hormonların taşınmaları Dayanak sayfa: s. 22-23 ve s. 68; Eksik şıklar kaynakla tamamlandı", "topic": "Hormon taşınması", "question": "Aşağıdaki hormon gruplarından hangileri kanda genellikle taşıyıcı proteine bağlı\ntaşınır?", "options": ["Peptit hormonlar", "Katekolaminler", "Steroid ve tiroid hormonları", "Sadece ADH ve oksitosin", "Sadece insülin ve glukagon"], "letters": ["A", "B", "C", "D", "E"], "correct": 2, "correctLetter": "C", "correctText": "Steroid ve tiroid hormonları"}, {"id": "q58", "globalNo": 58, "sourceNo": "5", "kurul": "Kurul 3", "kurulSinav": "Kurul 3 / Kurul sorusu", "year": "2025-2026", "teacher": "Prof. Dr. Tahir KAHRAMAN", "target": "TIP213.37.11 - GONAD HORMONLARI", "source": "biyokimya_2025_2026_soru_derlemesi_whatsapp_slayt_dogrulanmis_v1.pdf; Kurul 3 Çıkmışları 2025-26_260217_230853.pdf, s. 3-4; Biyokimya Hormon.pdf - Prolaktin/GH ve JAK-STAT yolakları Dayanak sayfa: s. 32 ve s. 64-66; Eksik seçenekler tamamlandı", "topic": "Hiperprolaktinemi", "question": "Aşağıdakilerden hangisi hiperprolaktineminin beklenen sonuçlarından biri değildir?", "options": ["GnRH salınımının baskılanması", "LH/FSH azalmasına bağlı hipogonadizm", "Menstrüasyon düzensizliği", "Östrojen/testosteron sentezinde azalma", "Büyüme hormonu salınımının doğrudan artması"], "letters": ["A", "B", "C", "D", "E"], "correct": 4, "correctLetter": "E", "correctText": "Büyüme hormonu salınımının doğrudan artması"}, {"id": "q59", "globalNo": 59, "sourceNo": "6", "kurul": "Kurul 3", "kurulSinav": "Kurul 3 / Kurul sorusu", "year": "2025-2026", "teacher": "Prof. Dr. Tahir KAHRAMAN", "target": "TIP213.37.11 - GONAD HORMONLARI", "source": "biyokimya_2025_2026_soru_derlemesi_whatsapp_slayt_dogrulanmis_v1.pdf; Kurul 3 Çıkmışları 2025-26_260217_230853.pdf, s. 4; Biyokimya Hormon.pdf - Endokrin bezler ve hipotalamus-hipofiz kontrolü Dayanak sayfa: s. 2, s. 6; Düzeltilmiş soru", "topic": "Hipotalamus-hipofiz hormonları", "question": "Aşağıdaki hormonlardan hangisi hipotalamusta sentezlenmez?", "options": ["ADH", "MSH", "GnRH", "CRH", "TRH"], "letters": ["A", "B", "C", "D", "E"], "correct": 1, "correctLetter": "B", "correctText": "MSH"}, {"id": "q60", "globalNo": 60, "sourceNo": "7", "kurul": "Kurul 3", "kurulSinav": "Kurul 3 / Kurul sorusu", "year": "2025-2026", "teacher": "Dr. Öğr. Ü. Mehmet KARA", "target": "TIP213.37.12 - PANKREAS HORMONLARI", "source": "MKARA_D2K3.docx", "topic": "PANKREAS HORMONLARI", "question": "β hücrelerinden uyarı sonrası insülin ve C-peptid salınımı için en doğru ifade hangisidir?", "options": ["İnsülin:C-peptid oranı daima 10:1’dir", "Yalnız insülin salgı granüllerinde depolanır", "Eş molar konsantrasyonlarda birlikte salınırlar", "C-peptid yalnız stres durumunda salınır", "C-peptid yalnız proinsülin sentezi durduğunda artar"], "letters": ["A", "B", "C", "D", "E"], "correct": 2, "correctLetter": "C", "correctText": "Eş molar konsantrasyonlarda birlikte salınırlar"}, {"id": "q61", "globalNo": 61, "sourceNo": "8", "kurul": "Kurul 3", "kurulSinav": "Kurul 3 / Kurul sorusu", "year": "2025-2026", "teacher": "Dr. Öğr. Ü. Mehmet KARA", "target": "TIP213.37.12 - PANKREAS HORMONLARI", "source": "MKARA_D2K3.docx", "topic": "PANKREAS HORMONLARI", "question": "İnsülin reseptörü aktivasyonunda fosforilasyonun gerçekleştiği aminoasit kalıntısı aşağıdakilerden hangisidir?", "options": ["Serin", "Treonin", "Histidin", "Tirozin", "Aspartat"], "letters": ["A", "B", "C", "D", "E"], "correct": 3, "correctLetter": "D", "correctText": "Tirozin"}, {"id": "q62", "globalNo": 62, "sourceNo": "9", "kurul": "Kurul 3", "kurulSinav": "Kurul 3 / Kurul sorusu", "year": "2025-2026", "teacher": "Dr. Öğr. Ü. Mehmet KARA", "target": "TIP213.37.12 - PANKREAS HORMONLARI", "source": "cikmis_sorular_duzeltilmis_sikli_renkli.pdf, sayfa 250: Konu: İnsülin biyokimyası | Kaynak: Biyokimya Çıkmışları 25-26_260524_160430 (1).pdf s.12 | Güven: Yüksek | Önem:", "topic": "İnsülin biyokimyası", "question": "Beta hücrelerinden uyarı sonrası insülin ve C-peptid salınımı için en doğru\nifade hangisidir?", "options": ["İnsülin:C-peptid oranı daima 10:1’dir.", "Yalnız insülin salgı granüllerinde depolanır.", "Eş molar konsantrasyonlarda birlikte salınırlar.", "C-peptid yalnız stres durumunda salınır.", "C-peptid yalnız proinsülin sentezi durduğunda artar."], "letters": ["A", "B", "C", "D", "E"], "correct": 2, "correctLetter": "C", "correctText": "Eş molar konsantrasyonlarda birlikte salınırlar."}, {"id": "q63", "globalNo": 63, "sourceNo": "10", "kurul": "Kurul 3", "kurulSinav": "Kurul 3 / Kurul sorusu", "year": "2025-2026", "teacher": "Prof. Dr. Tahir KAHRAMAN", "target": "TIP213.37.2 - BÖBREK BİYOKİMYASI", "source": "biyokimya_2025_2026_soru_derlemesi_whatsapp_slayt_dogrulanmis_v1.pdf; Kurul 3 Çıkmışları 2025-26_260217_230853.pdf, s. 4; İdrar/renal biyokimya - glomerüler filtrasyon bariyeri Dayanak sayfa: Kurul 3 renal biyokimya; OCR şıklarından eksik temel seçenek tamamlandı", "topic": "Glomerüler filtrasyon bariyeri", "question": "Glomerüllerde albümin filtrasyonunun sınırlanmasında başlıca hangi özellik önemlidir?", "options": ["Albüminin büyük molekül olması ve negatif yükü", "Renin salgısının artması", "Sadece hidrostatik basınç", "Sadece kapiller basınç", "İdrar pH’sının alkali olması"], "letters": ["A", "B", "C", "D", "E"], "correct": 0, "correctLetter": "A", "correctText": "Albüminin büyük molekül olması ve negatif yükü"}, {"id": "q64", "globalNo": 64, "sourceNo": "11", "kurul": "Kurul 3", "kurulSinav": "Kurul 3 / Kurul sorusu", "year": "2025-2026", "teacher": "Dr. Öğr. Ü. Mehmet KARA", "target": "TIP213.37.3 - TİROİD VE PARATİROİD HORMONLARI", "source": "biyokimya_2025_2026_soru_derlemesi_whatsapp_slayt_dogrulanmis_v1.pdf; Kurul 3 Çıkmışları 2025-26_260217_230853.pdf, s. 1; Biyokimya Hormon.pdf - Humoral kontrol / PTH Dayanak sayfa: s. 14; Görsel soru metne çevrildi", "topic": "Parathormon biyokimyası", "question": "Parathormonun (PTH) serum kalsiyum, serum fosfor, böbrek kalsiyum geri emilimi ve\nfosfat geri emilimi üzerine temel etkisi hangisidir?", "options": ["Ca artar, fosfor azalır, renal Ca geri emilimi artar, renal fosfat geri emilimi azalır", "Ca azalır, fosfor artar, renal Ca geri emilimi azalır", "Ca ve fosfor birlikte azalır", "Ca değişmez, fosfor artar", "Ca azalır, renal fosfat geri emilimi artar"], "letters": ["A", "B", "C", "D", "E"], "correct": 0, "correctLetter": "A", "correctText": "Ca artar, fosfor azalır, renal Ca geri emilimi artar, renal fosfat geri emilimi azalır"}, {"id": "q65", "globalNo": 65, "sourceNo": "12", "kurul": "Kurul 3", "kurulSinav": "Kurul 3 / Kurul sorusu", "year": "2025-2026", "teacher": "Dr. Öğr. Ü. Mehmet KARA", "target": "TIP213.37.3 - TİROİD VE PARATİROİD HORMONLARI", "source": "cikmis_sorular_duzeltilmis_sikli_renkli.pdf, sayfa 248: Konu: Tiroid biyokimyası | Kaynak: Biyokimya Çıkmışları 25-26_260524_160430 (1).pdf s.10 | Güven: Yüksek | Önem:", "topic": "Tiroid biyokimyası", "question": "Tiroid peroksidazın (TPO) katalizlediği üç ana reaksiyon adımı hangisidir?", "options": ["İyodür alımı - tiroglobulin sentezi - hormon salınımı", "Oksidasyon - organifikasyon (iyotlama) - coupling (birleştirme)", "Proteoliz - glikozilasyon - depolama", "Deiyodinasyon - sülfatlanma - glukuronidasyon", "Endositoz - ekzositoz - difüzyon"], "letters": ["A", "B", "C", "D", "E"], "correct": 1, "correctLetter": "B", "correctText": "Oksidasyon - organifikasyon (iyotlama) - coupling (birleştirme)"}, {"id": "q66", "globalNo": 66, "sourceNo": "13", "kurul": "Kurul 3", "kurulSinav": "Kurul 3 / Kurul sorusu", "year": "2025-2026", "teacher": "Dr. Öğr. Ü. Mehmet KARA", "target": "TIP213.37.3 - TİROİD VE PARATİROİD HORMONLARI", "source": "biyokimya_2025_2026_soru_derlemesi_whatsapp_slayt_dogrulanmis_v1.pdf; Kurul 3 Çıkmışları 2025-26_260217_230853.pdf, s. 3; Tiroid hormon biyokimyası / TPO basamakları Dayanak sayfa: tiroid hormon sentezi slaytı;; Şıklar tamamlandı; biyokimya-hormon kaynağıyla desteklendi", "topic": "Tiroid peroksidaz (TPO)", "question": "Tiroid peroksidaz enziminin tiroid hormon sentezindeki temel görevleri hangileridir?", "options": ["İyodür oksidasyonu, tirozinlerin iyodinasyonu ve MIT/DIT eşleşmesi", "Tiroglobulinin lizozomal parçalanması", "T4’ün periferde T3’e dönüşümü", "TRH sentezi ve salınımı", "Tiroksinin taşıyıcı proteine bağlanması"], "letters": ["A", "B", "C", "D", "E"], "correct": 0, "correctLetter": "A", "correctText": "İyodür oksidasyonu, tirozinlerin iyodinasyonu ve MIT/DIT eşleşmesi"}, {"id": "q67", "globalNo": 67, "sourceNo": "14", "kurul": "Kurul 3", "kurulSinav": "Kurul 3 / Kurul sorusu", "year": "2025-2026", "teacher": "Dr. Öğr. Ü. Mehmet KARA", "target": "TIP213.37.3 - TİROİD VE PARATİROİD HORMONLARI", "source": "MKARA_D2K3.docx", "topic": "TİROİD VE PARATİROİD HORMONLARI", "question": "Sağlıklı bir bireyde serum kalsiyumu yükseldiğinde kalsiyum dengesi açısından beklenen en uygun hormonal yanıt aşağıdakilerden hangisidir?", "options": ["Kalsitonin ↑, PTH ↑", "Kalsitonin ↓, PTH ↑", "Kalsitonin ↑, PTH ↓", "Kalsitonin ↓, PTH ↓", "Kalsitonin değişmez, PTH ↑"], "letters": ["A", "B", "C", "D", "E"], "correct": 2, "correctLetter": "C", "correctText": "Kalsitonin ↑, PTH ↓"}, {"id": "q68", "globalNo": 68, "sourceNo": "15", "kurul": "Kurul 3", "kurulSinav": "Kurul 3 / Kurul sorusu", "year": "2025-2026", "teacher": "Dr. Öğr. Ü. Mehmet KARA", "target": "TIP213.37.3 - TİROİD VE PARATİROİD HORMONLARI", "source": "MKARA_D2K3.docx", "topic": "TİROİD VE PARATİROİD HORMONLARI", "question": "TPO’nun katalizlediği “üç ana reaksiyon adımı” aşağıdakilerden hangisinde doğru verilmiştir?", "options": ["İyodür alımı – Tg sentezi – hormon salınımı", "Oksidasyon – organifikasyon (iyotlama) – coupling (birleştirme)", "Proteoliz – glikozilasyon – depolama", "Deiyodinasyon – sülfatlanma – glukuronidasyon", "Endositoz – ekzositoz – difüzyon"], "letters": ["A", "B", "C", "D", "E"], "correct": 1, "correctLetter": "B", "correctText": "Oksidasyon – organifikasyon (iyotlama) – coupling (birleştirme)"}, {"id": "q69", "globalNo": 69, "sourceNo": "16", "kurul": "Kurul 3", "kurulSinav": "Kurul 3 / Kurul sorusu", "year": "2025-2026", "teacher": "Prof. Dr. Tahir KAHRAMAN", "target": "TIP213.37.4 - TAM İDRAR ANALİZİ", "source": "biyokimya_2025_2026_soru_derlemesi_whatsapp_slayt_dogrulanmis_v1.pdf; Kurul 3 Çıkmışları 2025-26_260217_230853.pdf, s. 1; İdrar biyokimyası / Normal idrar parametreleri Dayanak sayfa: Kurul 3 idrar biyokimyası slaytları -; Görseldeki tabloya göre düzenlendi | cikmis_sorular_duzeltilmis_sikli_renkli.pdf, sayfa 247: Konu: Normal idrar | Kaynak: Biyokimya Çıkmışları 25-26_260524_160430 (1).pdf s.10 | Güven: Yüksek | Önem: 7/10", "topic": "Normal idrar biyokimyası", "question": "Aşağıdakilerden hangisi normal idrarda bulunabilir?", "options": ["Glukoz", "Bilirubin", "Keton", "Ürobilinojen", "Nitrit"], "letters": ["A", "B", "C", "D", "E"], "correct": 3, "correctLetter": "D", "correctText": "Ürobilinojen"}, {"id": "q70", "globalNo": 70, "sourceNo": "17", "kurul": "Kurul 3", "kurulSinav": "Kurul 3 / Kurul sorusu", "year": "2025-2026", "teacher": "Prof. Dr. Tahir KAHRAMAN", "target": "TIP213.37.4 - TAM İDRAR ANALİZİ", "source": "cikmis_sorular_duzeltilmis_sikli_renkli.pdf, sayfa 245: Konu: İdrar biyokimyası | Kaynak: Biyokimya Çıkmışları 25-26_260524_160430 (1).pdf s.9 | Güven: Yüksek | Önem: 7/10", "topic": "İdrar biyokimyası", "question": "Aşağıdakilerden hangisi idrar pH’sini asidik yöne kaydırabilir?", "options": ["Diyette yoğun meyve-sebze tüketimi", "Kassal çalışma/egzersiz", "Bikarbonat alımı", "Üreaz pozitif idrar yolu enfeksiyonu", "Alkali diyet"], "letters": ["A", "B", "C", "D", "E"], "correct": 1, "correctLetter": "B", "correctText": "Kassal çalışma/egzersiz"}, {"id": "q71", "globalNo": 71, "sourceNo": "18", "kurul": "Kurul 3", "kurulSinav": "Kurul 3 / Kurul sorusu", "year": "2025-2026", "teacher": "Prof. Dr. Tahir KAHRAMAN", "target": "TIP213.37.4 - TAM İDRAR ANALİZİ", "source": "biyokimya_2025_2026_soru_derlemesi_whatsapp_slayt_dogrulanmis_v1.pdf; Kurul 3 Çıkmışları 2025-26_260217_230853.pdf, s. 4; İdrar biyokimyası - dansite değerlendirmesi Dayanak sayfa: Kurul 3 idrar biyokimyası slaytları; Düzeltilmiş soru", "topic": "İdrar dansitesi", "question": "Dansitesi 1005 olan idrar için en uygun ifade hangisidir?", "options": ["Anüri", "Hiperstenüri", "Hipostenüri", "İzostenüri", "Oligüri"], "letters": ["A", "B", "C", "D", "E"], "correct": 2, "correctLetter": "C", "correctText": "Hipostenüri"}, {"id": "q72", "globalNo": 72, "sourceNo": "19", "kurul": "Kurul 3", "kurulSinav": "Kurul 3 / Kurul sorusu", "year": "2025-2026", "teacher": "Prof. Dr. Tahir KAHRAMAN", "target": "TIP213.37.4 - TAM İDRAR ANALİZİ", "source": "biyokimya_2025_2026_soru_derlemesi_whatsapp_slayt_dogrulanmis_v1.pdf; Kurul 3 Çıkmışları 2025-26_260217_230853.pdf, s. 2; İdrar biyokimyası - idrar pH’sı Dayanak sayfa: Kurul 3 idrar biyokimyası slaytları; Düzeltilmiş soru", "topic": "İdrar pH’sı", "question": "Aşağıdaki durumlardan hangisi idrar pH’sını asidik yöne kaydırır?", "options": ["Diyette meyve-sebze tüketimi", "Kassal çalışma", "Bikarbonat alımı", "Üreaz pozitif idrar yolu enfeksiyonu", "Alkali idrar yapan renal tübüler bozukluk"], "letters": ["A", "B", "C", "D", "E"], "correct": 1, "correctLetter": "B", "correctText": "Kassal çalışma"}, {"id": "q73", "globalNo": 73, "sourceNo": "20", "kurul": "Kurul 3", "kurulSinav": "Kurul 3 / Kurul sorusu", "year": "2025-2026", "teacher": "Prof. Dr. Tahir KAHRAMAN", "target": "TIP213.37.4 - TAM İDRAR ANALİZİ", "source": "biyokimya_2025_2026_soru_derlemesi_whatsapp_slayt_dogrulanmis_v1.pdf; Kurul 3 Çıkmışları 2025-26_260217_230853.pdf, s. 1; BiyokimyaOzetler.pdf - Aminoasit Metabolizması Bozuklukları / Hiperoksalüri Dayanak sayfa:; Görselden alınan soru tamamlandı", "topic": "İdrar taşları - oksalat", "question": "Pürtüklü yüzeyli, esmer ve sert görünümlü idrar taşı en çok hangi taş tipine uyar?", "options": ["Oksalat taşı", "Ürik asit taşı", "Sistin taşı", "Strüvit taşı", "Kolesterol taşı"], "letters": ["A", "B", "C", "D", "E"], "correct": 0, "correctLetter": "A", "correctText": "Oksalat taşı"}, {"id": "q74", "globalNo": 74, "sourceNo": "21", "kurul": "Kurul 3", "kurulSinav": "Kurul 3 / Kurul sorusu", "year": "2025-2026", "teacher": "Prof. Dr. Tahir KAHRAMAN", "target": "TIP213.37.4 - TAM İDRAR ANALİZİ", "source": "cikmis_sorular_duzeltilmis_sikli_renkli.pdf, sayfa 246: Konu: İdrar yoğunluğu | Kaynak: Biyokimya Çıkmışları 25-26_260524_160430 (1).pdf s.10 | Güven: Yüksek | Önem: 7/10", "topic": "İdrar yoğunluğu", "question": "Dansitesi 1005 olan idrar için en uygun terim hangisidir?", "options": ["Anüri", "Hiperstenüri", "Hipostenüri", "İzostenüri", "Oligüri"], "letters": ["A", "B", "C", "D", "E"], "correct": 2, "correctLetter": "C", "correctText": "Hipostenüri"}, {"id": "q75", "globalNo": 75, "sourceNo": "22", "kurul": "Kurul 3", "kurulSinav": "Kurul 3 / Kurul sorusu", "year": "2025-2026", "teacher": "Dr. Öğr. Ü. Mehmet KARA", "target": "TIP213.37.5 - GİS HORMONLARI", "source": "biyokimya_2025_2026_soru_derlemesi_whatsapp_slayt_dogrulanmis_v1.pdf; Kurul 3 Çıkmışları 2025-26_260217_230853.pdf, s. 3; Gastrointestinal hormonlar / gastrik sekresyon biyokimyası Dayanak sayfa: gastrik sekresyon; Kısa hatırlama notu soru formuna çevrildi", "topic": "Gastrik asit sekresyonu", "question": "Parietal hücrede HCl salgısını artıran histamin reseptörü hangisidir?", "options": ["H1", "H2", "H3", "M1", "D2"], "letters": ["A", "B", "C", "D", "E"], "correct": 1, "correctLetter": "B", "correctText": "H2"}, {"id": "q76", "globalNo": 76, "sourceNo": "23", "kurul": "Kurul 3", "kurulSinav": "Kurul 3 / Kurul sorusu", "year": "2025-2026", "teacher": "Dr. Öğr. Ü. Mehmet KARA", "target": "TIP213.37.5 - GİS HORMONLARI", "source": "MKARA_D2K3.docx", "topic": "GİS HORMONLARI", "question": "Gastrin–histamin–paryetal hücre ekseninde asit sekresyonunu güçlendiren reseptör eşleşmesi aşağıdakilerden hangisidir?", "options": ["Histamin → H1 reseptörü", "Histamin → H2 reseptörü", "Gastrin → H2 reseptörü", "Sekretin → H2 reseptörü", "VIP → H2 reseptörü"], "letters": ["A", "B", "C", "D", "E"], "correct": 1, "correctLetter": "B", "correctText": "Histamin → H2 reseptörü"}, {"id": "q77", "globalNo": 77, "sourceNo": "24", "kurul": "Kurul 3", "kurulSinav": "Kurul 3 / Kurul sorusu", "year": "2025-2026", "teacher": "Dr. Öğr. Ü. Mehmet KARA", "target": "TIP213.37.5 - GİS HORMONLARI", "source": "cikmis_sorular_duzeltilmis_sikli_renkli.pdf, sayfa 251: Konu: Mide asit sekresyonu | Kaynak: Biyokimya Çıkmışları 25-26_260524_160430 (1).pdf s.12 | Güven: Yüksek | Önem:", "topic": "Mide asit sekresyonu", "question": "Gastrin-histamin-paryetal hücre ekseninde asit sekresyonunu güçlendiren\nreseptör eşleşmesi hangisidir?", "options": ["Histamin → H1 reseptörü", "Histamin → H2 reseptörü", "Gastrin → H2 reseptörü", "Sekretin → H2 reseptörü", "VIP → H2 reseptörü"], "letters": ["A", "B", "C", "D", "E"], "correct": 1, "correctLetter": "B", "correctText": "Histamin → H2 reseptörü"}, {"id": "q78", "globalNo": 78, "sourceNo": "25", "kurul": "Kurul 3", "kurulSinav": "Kurul 3 / Kurul sorusu", "year": "2025-2026", "teacher": "Dr. Öğr. Ü. Mehmet KARA", "target": "TIP213.37.6 - YAĞ DOKUDAN SALGILANAN HORMONLAR", "source": "biyokimya_2025_2026_soru_derlemesi_whatsapp_slayt_dogrulanmis_v1.pdf; Kurul 3 Çıkmışları 2025-26_260217_230853.pdf, s. 3; Biyokimya Hormon.pdf - Hormon/sinyal mekanizmaları ve adipokinler Dayanak sayfa: s. 64-66 ile; Hatırlanan soru kaynak bilgisiyle tamamlandı", "topic": "Adiponektin", "question": "Adiponektin ile ilgili aşağıdakilerden hangisi doğrudur?", "options": ["Obezitede azalır", "İnsülin direncini artırır", "Sadece tiroid bezinden salgılanır", "Açlıkta daima sıfırlanır", "Temel etkisi kalsiyum düşürmektir"], "letters": ["A", "B", "C", "D", "E"], "correct": 0, "correctLetter": "A", "correctText": "Obezitede azalır"}, {"id": "q79", "globalNo": 79, "sourceNo": "26", "kurul": "Kurul 3", "kurulSinav": "Kurul 3 / Kurul sorusu", "year": "2025-2026", "teacher": "Dr. Öğr. Ü. Mehmet KARA", "target": "TIP213.37.6 - YAĞ DOKUDAN SALGILANAN HORMONLAR", "source": "MKARA_D2K3.docx | cikmis_sorular_duzeltilmis_sikli_renkli.pdf, sayfa 253: Konu: Adipokinler | Kaynak: Biyokimya Çıkmışları 25-26_260524_160430 (1).pdf s.13 | Güven: Yüksek | Önem: 8/10", "topic": "YAĞ DOKUDAN SALGILANAN HORMONLAR", "question": "Adiponektinin obezite ile ilişkisi için en doğru ifade hangisidir?", "options": ["Obezitede artar, kilo verilince azalır", "Obezitede değişmez, kilo verilince değişmez", "Obezitede azalır, kilo verildiğinde artar", "Obezitede azalır; kilo kaybı sonrasında belirgin artış göstermez ve düşük düzeylerde kalır", "Obezitede artar; kilo kaybı sonrası insülin direnci belirginleşir"], "letters": ["A", "B", "C", "D", "E"], "correct": 2, "correctLetter": "C", "correctText": "Obezitede azalır, kilo verildiğinde artar"}, {"id": "q80", "globalNo": 80, "sourceNo": "27", "kurul": "Kurul 3", "kurulSinav": "Kurul 3 / Kurul sorusu", "year": "2025-2026", "teacher": "Prof. Dr. Eyüp ALTINÖZ", "target": "TIP213.37.8 - ADRENAL KORTEKS HORMONLARI", "source": "biyokimya_2025_2026_soru_derlemesi_whatsapp_slayt_dogrulanmis_v1.pdf; Kurul 3 Çıkmışları 2025-26_260217_230853.pdf, s. 4; Biyokimya Hormon.pdf - Steroid hormonlar ve feedback Dayanak sayfa: s. 13, s. 68-72 ile ilişkili; Soru şıklandırıldı", "topic": "Konjenital adrenal hiperplazi", "question": "21-hidroksilaz enzimi eksikliğinde beklenen temel biyokimyasal/hormonal tablo\nhangisidir?", "options": ["Kortizol azalır, ACTH artar, adrenal androjenler artar", "Kortizol artar, ACTH azalır", "Aldosteron artar, renin azalır", "Androjenler azalır, hipogonadizm olur", "TSH artar, T4 azalır"], "letters": ["A", "B", "C", "D", "E"], "correct": 0, "correctLetter": "A", "correctText": "Kortizol azalır, ACTH artar, adrenal androjenler artar"}, {"id": "q81", "globalNo": 81, "sourceNo": "28", "kurul": "Kurul 3", "kurulSinav": "Kurul 3 / Kurul sorusu", "year": "2025-2026", "teacher": "Prof. Dr. Eyüp ALTINÖZ", "target": "TIP213.37.9 - CA VE P METABOLİZMASINI DÜZENLEYEN HORMONLAR", "source": "cikmis_sorular_duzeltilmis_sikli_renkli.pdf, sayfa 249: Konu: Kalsiyum metabolizması | Kaynak: Biyokimya Çıkmışları 25-26_260524_160430 (1).pdf s.11 | Güven: Yüksek |", "topic": "Kalsiyum metabolizması", "question": "Sağlıklı bireyde serum kalsiyumu yükseldiğinde beklenen hormonal yanıt\nhangisidir?", "options": ["Kalsitonin ↑, PTH ↑", "Kalsitonin ↓, PTH ↑", "Kalsitonin ↑, PTH ↓", "Kalsitonin ↓, PTH ↓", "Kalsitonin değişmez, PTH ↑"], "letters": ["A", "B", "C", "D", "E"], "correct": 2, "correctLetter": "C", "correctText": "Kalsitonin ↑, PTH ↓"}, {"id": "q82", "globalNo": 82, "sourceNo": "29", "kurul": "Kurul 3", "kurulSinav": "Kurul 3 / Kurul sorusu", "year": "2025-2026", "teacher": "Prof. Dr. Eyüp ALTINÖZ", "target": "TIP213.37.9 - CA VE P METABOLİZMASINI DÜZENLEYEN HORMONLAR", "source": "cikmis_sorular_duzeltilmis_sikli_renkli.pdf, sayfa 252: Konu: İnsülin reseptörü | Kaynak: Biyokimya Çıkmışları 25-26_260524_160430 (1).pdf s.13 | Güven: Yüksek | Önem: 8/10", "topic": "İnsülin reseptörü", "question": "İnsülin reseptörü aktivasyonunda fosforilasyonun gerçekleştiği temel amino\nasit kalıntısı hangisidir?", "options": ["Serin", "Treonin", "Histidin", "Tirozin", "Aspartat"], "letters": ["A", "B", "C", "D", "E"], "correct": 3, "correctLetter": "D", "correctText": "Tirozin"}, {"id": "q83", "globalNo": 83, "sourceNo": "1", "kurul": "Kurul 4", "kurulSinav": "Kurul 4 / Kurul sorusu", "year": "2025-2026", "teacher": "Dr. Öğr. Ü. Mehmet KARA", "target": "TIP214.37.1 - BEYİN METABOLİZMASI VE BOS BİYOKİMYASI", "source": "D2K4_MKARA_4 Soru.docx", "topic": "BEYİN METABOLİZMASI VE BOS BİYOKİMYASI", "question": "BOS glukozunun normal kalmasına rağmen BOS’ta lökosit sayısının artmış bulunması en çok aşağıdaki tanılardan hangisini düşündürür?", "options": ["Bakteriyel menenjit", "Fungal menenjit", "Viral menenjit", "Subaraknoid kanama", "Metastatik meningeal malignite"], "letters": ["A", "B", "C", "D", "E"], "correct": 2, "correctLetter": "C", "correctText": "Viral menenjit"}, {"id": "q84", "globalNo": 84, "sourceNo": "2", "kurul": "Kurul 4", "kurulSinav": "Kurul 4 / Kurul sorusu", "year": "2025-2026", "teacher": "Dr. Öğr. Ü. Mehmet KARA", "target": "TIP214.37.1 - BEYİN METABOLİZMASI VE BOS BİYOKİMYASI", "source": "D2K4_MKARA_4 Soru.docx", "topic": "BEYİN METABOLİZMASI VE BOS BİYOKİMYASI", "question": "Kan-beyin bariyerinin mikrovasküler endotelyal hücrelerinde başlıca glukoz taşıyıcısı olarak görev yapan ve uzun süreli hipoglisemide miktarı artan taşıyıcı aşağıdakilerden hangisidir?", "options": ["GLUT2", "GLUT1", "GLUT3", "MCT1", "MCT2"], "letters": ["A", "B", "C", "D", "E"], "correct": 1, "correctLetter": "B", "correctText": "GLUT1"}, {"id": "q85", "globalNo": 85, "sourceNo": "3", "kurul": "Kurul 4", "kurulSinav": "Kurul 4 / Kurul sorusu", "year": "2025-2026", "teacher": "Dr. Öğr. Ü. Mehmet KARA", "target": "TIP214.37.1 - BEYİN METABOLİZMASI VE BOS BİYOKİMYASI", "source": "cikmis_sorular_duzeltilmis_sikli_renkli.pdf, sayfa 255: Konu: BOS biyokimyası | Kaynak: Biyokimya Çıkmışları 25-26_260524_160430 (1).pdf s.15 | Güven: Orta | Önem: 8/10", "topic": "BOS biyokimyası", "question": "BOS glukozu normal kalırken BOS lökosit sayısının artması en çok hangi tanıyı\ndüşündürür?", "options": ["Bakteriyel menenjit", "Fungal menenjit", "Viral menenjit", "Subaraknoid kanama", "Metastatik meningeal malignite"], "letters": ["A", "B", "C", "D", "E"], "correct": 2, "correctLetter": "C", "correctText": "Viral menenjit"}, {"id": "q86", "globalNo": 86, "sourceNo": "4", "kurul": "Kurul 4", "kurulSinav": "Kurul 4 / Kurul sorusu", "year": "2025-2026", "teacher": "Dr. Öğr. Ü. Mehmet KARA", "target": "TIP214.37.1 - BEYİN METABOLİZMASI VE BOS BİYOKİMYASI", "source": "biyokimya_2025_2026_soru_derlemesi_whatsapp_slayt_dogrulanmis_v1.pdf; Kurul 4 Çıkmışları 2025-26_260509_193025.pdf + WhatsApp, s. 1; Biyokimya_K5.pdf - Vücut Sıvılarının Biyokimyası / BOS analizi Dayanak sayfa: s. 1-2; WhatsApp ve Kurul 4 PDF ile doğrulandı", "topic": "BOS biyokimyası - menenjit ayrımı", "question": "BOS glukoz konsantrasyonu normal olan ancak lökosit sayısı artmış bir hastada\nöncelikle hangi durum düşünülür?", "options": ["Bakteriyel menenjit", "Viral menenjit", "Hipoglisemik ensefalopati", "Subaraknoid kanama", "Tüberküloz menenjit"], "letters": ["A", "B", "C", "D", "E"], "correct": 1, "correctLetter": "B", "correctText": "Viral menenjit"}, {"id": "q87", "globalNo": 87, "sourceNo": "5", "kurul": "Kurul 4", "kurulSinav": "Kurul 4 / Kurul sorusu", "year": "2025-2026", "teacher": "Dr. Öğr. Ü. Mehmet KARA", "target": "TIP214.37.1 - BEYİN METABOLİZMASI VE BOS BİYOKİMYASI", "source": "cikmis_sorular_duzeltilmis_sikli_renkli.pdf, sayfa 254: Konu: BOS/kan-beyin bariyeri | Kaynak: Biyokimya Çıkmışları 25-26_260524_160430 (1).pdf s.14 | Güven: Yüksek |", "topic": "BOS/kan-beyin bariyeri", "question": "Kan-beyin bariyerinin mikrovasküler endotelyal hücrelerinde başlıca glukoz\ntaşıyıcısı hangisidir?", "options": ["GLUT2", "GLUT1", "GLUT3", "MCT1", "MCT2"], "letters": ["A", "B", "C", "D", "E"], "correct": 1, "correctLetter": "B", "correctText": "GLUT1"}, {"id": "q88", "globalNo": 88, "sourceNo": "6", "kurul": "Kurul 4", "kurulSinav": "Kurul 4 / Kurul sorusu", "year": "2025-2026", "teacher": "Dr. Öğr. Ü. Mehmet KARA", "target": "TIP214.37.1 - BEYİN METABOLİZMASI VE BOS BİYOKİMYASI", "source": "biyokimya_2025_2026_soru_derlemesi_whatsapp_slayt_dogrulanmis_v1.pdf; Kurul 4 Çıkmışları 2025-26_260509_193025.pdf + WhatsApp, s. 1; Biyokimya_K5.pdf - BOS/kan-beyin bariyeri biyokimyası Dayanak sayfa: s. 2 ile ilişkili BOS-BBB; WhatsApp ve Kurul 4 PDF ile doğrulandı", "topic": "Kan-beyin bariyeri ve glukoz taşıyıcıları", "question": "Kan-beyin bariyerinin mikrovasküler endotelyal hücrelerinde ana glukoz taşıyıcısı\nhangisidir?", "options": ["GLUT1", "GLUT2", "GLUT3", "MCT1", "MCT2"], "letters": ["A", "B", "C", "D", "E"], "correct": 0, "correctLetter": "A", "correctText": "GLUT1"}, {"id": "q89", "globalNo": 89, "sourceNo": "7", "kurul": "Kurul 4", "kurulSinav": "Kurul 4 / Kurul sorusu", "year": "2025-2026", "teacher": "Dr. Öğr. Ü. Mehmet KARA", "target": "TIP214.37.2 - KANSER BİYOKİMYASI VE BİYOBELİRTEÇLER", "source": "D2K4_MKARA_4 Soru.docx", "topic": "KANSER BİYOKİMYASI VE BİYOBELİRTEÇLER", "question": "Kolorektal kanser için en yaygın kullanılan tümör belirteci aşağıdakilerden hangisidir?", "options": ["AFP", "PSA", "CEA", "CA-125", "hCG"], "letters": ["A", "B", "C", "D", "E"], "correct": 2, "correctLetter": "C", "correctText": "CEA"}, {"id": "q90", "globalNo": 90, "sourceNo": "8", "kurul": "Kurul 4", "kurulSinav": "Kurul 4 / Kurul sorusu", "year": "2025-2026", "teacher": "Dr. Öğr. Ü. Mehmet KARA", "target": "TIP214.37.2 - KANSER BİYOKİMYASI VE BİYOBELİRTEÇLER", "source": "D2K4_MKARA_4 Soru.docx", "topic": "KANSER BİYOKİMYASI VE BİYOBELİRTEÇLER", "question": "Nemli koşullarda saklanan pirinç, buğday ve yerfıstığında gelişebilen Aspergillus flavus’un sentezlediği ve hepatom oluşturan güçlü kanserojen aşağıdakilerden hangisidir?", "options": ["Benzopiren", "Aflatoksin", "DMBA", "MAB", "Dimetil nitrozamin"], "letters": ["A", "B", "C", "D", "E"], "correct": 1, "correctLetter": "B", "correctText": "Aflatoksin"}, {"id": "q91", "globalNo": 91, "sourceNo": "9", "kurul": "Kurul 4", "kurulSinav": "Kurul 4 / Kurul sorusu", "year": "2025-2026", "teacher": "Dr. Öğr. Ü. Mehmet KARA", "target": "TIP214.37.2 - KANSER BİYOKİMYASI VE BİYOBELİRTEÇLER", "source": "cikmis_sorular_duzeltilmis_sikli_renkli.pdf, sayfa 257: Konu: Kimyasal karsinojenler | Kaynak: Biyokimya Çıkmışları 25-26_260524_160430 (1).pdf s.16 | Güven: Yüksek | Önem:", "topic": "Kimyasal karsinojenler", "question": "Nemli koşullarda saklanan pirinç, buğday ve yer fıstığında gelişebilen\nAspergillus flavus’un sentezlediği hepatokarsinojen hangisidir?", "options": ["Benzopiren", "Aflatoksin", "DMBA", "MAB", "Dimetil nitrozamin"], "letters": ["A", "B", "C", "D", "E"], "correct": 1, "correctLetter": "B", "correctText": "Aflatoksin"}, {"id": "q92", "globalNo": 92, "sourceNo": "10", "kurul": "Kurul 4", "kurulSinav": "Kurul 4 / Kurul sorusu", "year": "2025-2026", "teacher": "Dr. Öğr. Ü. Mehmet KARA", "target": "TIP214.37.2 - KANSER BİYOKİMYASI VE BİYOBELİRTEÇLER", "source": "biyokimya_2025_2026_soru_derlemesi_whatsapp_slayt_dogrulanmis_v1.pdf; Kurul 4 Çıkmışları 2025-26_260509_193025.pdf + WhatsApp, s. 2; Toksikoloji/Ksenobiyotik biyokimyası - mikotoksinler Dayanak sayfa: BiyokimyaOzetler.pdf -; WhatsApp ve Kurul 4 PDF ile doğrulandı", "topic": "Mikotoksinler - Aflatoksin", "question": "Aspergillus flavus’un özellikle kontamine tahıl/kuruyemişlerle ilişkili hepatokarsinojen\ntoksini hangisidir?", "options": ["Aflatoksin B1", "Okratoksin A", "Ergot alkaloidleri", "Trikotesen", "Fumonisin"], "letters": ["A", "B", "C", "D", "E"], "correct": 0, "correctLetter": "A", "correctText": "Aflatoksin B1"}, {"id": "q93", "globalNo": 93, "sourceNo": "11", "kurul": "Kurul 4", "kurulSinav": "Kurul 4 / Kurul sorusu", "year": "2025-2026", "teacher": "Dr. Öğr. Ü. Mehmet KARA", "target": "TIP214.37.2 - KANSER BİYOKİMYASI VE BİYOBELİRTEÇLER", "source": "cikmis_sorular_duzeltilmis_sikli_renkli.pdf, sayfa 256: Konu: Tümör belirteçleri | Kaynak: Biyokimya Çıkmışları 25-26_260524_160430 (1).pdf s.15 | Güven: Yüksek | Önem:", "topic": "Tümör belirteçleri", "question": "Kolorektal kanser için en yaygın kullanılan tümör belirteci hangisidir?", "options": ["AFP", "PSA", "CEA", "CA-125", "hCG"], "letters": ["A", "B", "C", "D", "E"], "correct": 2, "correctLetter": "C", "correctText": "CEA"}, {"id": "q94", "globalNo": 94, "sourceNo": "12", "kurul": "Kurul 4", "kurulSinav": "Kurul 4 / Kurul sorusu", "year": "2025-2026", "teacher": "Dr. Öğr. Ü. Mehmet KARA", "target": "TIP214.37.2 - KANSER BİYOKİMYASI VE BİYOBELİRTEÇLER", "source": "biyokimya_2025_2026_soru_derlemesi_whatsapp_slayt_dogrulanmis_v1.pdf; Kurul 4 Çıkmışları 2025-26_260509_193025.pdf + WhatsApp, s. 1-2; Biyokimya_K5.pdf / Klinik biyokimya belirteçleri; tümör belirteçleri bölümü Dayanak sayfa: tümör; WhatsApp ve Kurul 4 PDF ile doğrulandı", "topic": "Tümör belirteçleri", "question": "Kolorektal kanserde klinikte en yaygın kullanılan tümör belirteci hangisidir?", "options": ["PSA", "CA-125", "hCG", "CEA", "AFP"], "letters": ["A", "B", "C", "D", "E"], "correct": 3, "correctLetter": "D", "correctText": "CEA"}, {"id": "q95", "globalNo": 95, "sourceNo": "1", "kurul": "Kurul 5", "kurulSinav": "Kurul 5 / Kurul 5 çıkmış (final/büt bilgisi kaynakta belirtilmemiş)", "year": "2020-2021", "teacher": "Kazanım dosyasında net eşleşme yok", "target": "Eşleşme belirsiz - Vücut Sıvılarının Biyokimyası", "source": "D2K5Bk Tahir+Çıkmışlar.pdf", "topic": "Vücut Sıvılarının Biyokimyası", "question": "Kan-beyin bariyerinin durumu hakkında bilgi sahibi olmak için aşağıdaki oranlardan hangisi kullanılır?", "options": ["BOS albümin: serum transferrin oranı", "BOS globulin: BOS albümin oranı", "BOS total protein: serum albümin oranı", "BOS IgG: serum albümin oranı", "BOS albümin: serum albümin oranı"], "letters": ["A", "B", "C", "D", "E"], "correct": 4, "correctLetter": "E", "correctText": "BOS albümin: serum albümin oranı"}, {"id": "q96", "globalNo": 96, "sourceNo": "2", "kurul": "Kurul 5", "kurulSinav": "Kurul 5 / Kurul 5 çıkmış (final/büt bilgisi kaynakta belirtilmemiş)", "year": "2021-2022", "teacher": "Kazanım dosyasında net eşleşme yok", "target": "Eşleşme belirsiz - Vücut Sıvılarının Biyokimyası", "source": "D2K5Bk Tahir+Çıkmışlar.pdf", "topic": "Vücut Sıvılarının Biyokimyası", "question": "Şilotoraks ve psödoşilotoraksın değerlendirilmesi için hangi testler gereklidir?", "options": ["Kolesterol ve trigliserit", "Glukoz ve laktat", "WBC ve RBC sayımı", "Pro-BNP ve NT-ProBNP", "Amilaz ve adenozin deaminaz"], "letters": ["A", "B", "C", "D", "E"], "correct": 0, "correctLetter": "A", "correctText": "Kolesterol ve trigliserit"}, {"id": "q97", "globalNo": 97, "sourceNo": "3", "kurul": "Kurul 5", "kurulSinav": "Kurul 5 / Kurul 5 çıkmış (final/büt bilgisi kaynakta belirtilmemiş)", "year": "2021-2022", "teacher": "Kazanım dosyasında net eşleşme yok", "target": "Eşleşme belirsiz - Yaşlanma Biyokimyası", "source": "D2K5Bk Tahir+Çıkmışlar.pdf", "topic": "Yaşlanma Biyokimyası", "question": "Aşağıdaki biyokimyasal değişimlerden hangisinde yaşla birlikte değişim gözlenmez?", "options": ["Serum albumin", "Potasyum", "Kalsiyum", "Fosfat", "Üre"], "letters": ["A", "B", "C", "D", "E"], "correct": 1, "correctLetter": "B", "correctText": "Potasyum"}, {"id": "q98", "globalNo": 98, "sourceNo": "4", "kurul": "Kurul 5", "kurulSinav": "Kurul 5 / Kurul 5 çıkmış (final/büt bilgisi kaynakta belirtilmemiş)", "year": "2021-2022", "teacher": "Kazanım dosyasında net eşleşme yok", "target": "Eşleşme belirsiz - Yaşlanma Biyokimyası", "source": "D2K5Bk Tahir+Çıkmışlar.pdf", "topic": "Yaşlanma Biyokimyası", "question": "Yaşlılığın temel özelliklerinden birisi olan iç dengenin devamlılığını sağlama yeteneğinde azalma olarak tanımlanan terim aşağıdakilerden hangisidir?", "options": ["Homeostenozis", "Homeostazis", "Kolestazis", "Ketoasidozis", "Hemostaz"], "letters": ["A", "B", "C", "D", "E"], "correct": 0, "correctLetter": "A", "correctText": "Homeostenozis"}, {"id": "q99", "globalNo": 99, "sourceNo": "5", "kurul": "Kurul 5", "kurulSinav": "Kurul 5 / Kurul 5 çıkmış (final/büt bilgisi kaynakta belirtilmemiş)", "year": "2022-2023", "teacher": "Kazanım dosyasında net eşleşme yok", "target": "Eşleşme belirsiz - Vücut Sıvılarının Biyokimyası", "source": "D2K5Bk Tahir+Çıkmışlar.pdf", "topic": "Vücut Sıvılarının Biyokimyası", "question": "Vücut sıvılarının analizinde yapılan testlerden hangisi biyokimyasal testler arasında değildir?", "options": ["ADA", "Bakteri kültürü", "pH", "Bilirubin", "Serum-asit albumin gradyanı"], "letters": ["A", "B", "C", "D", "E"], "correct": 1, "correctLetter": "B", "correctText": "Bakteri kültürü"}, {"id": "q100", "globalNo": 100, "sourceNo": "6", "kurul": "Kurul 5", "kurulSinav": "Kurul 5 / Kurul 5 çıkmış (final/büt bilgisi kaynakta belirtilmemiş)", "year": "2020-2021", "teacher": "Prof. Dr. Tahir KAHRAMAN", "target": "TIP215.37.1 - KARACİĞERİN KLİNİK BİYOKİMYASI", "source": "D2K5Bk Tahir+Çıkmışlar.pdf", "topic": "Karaciğer Biyokimyası", "question": "Karaciğer detoksifikasyon testi hangisidir?", "options": ["Hippurik asit düzeyi", "Total kolesterol düzeyi", "Demir düzeyi", "Bakır düzeyi", "Bilirubin düzeyi"], "letters": ["A", "B", "C", "D", "E"], "correct": 0, "correctLetter": "A", "correctText": "Hippurik asit düzeyi"}, {"id": "q101", "globalNo": 101, "sourceNo": "7", "kurul": "Kurul 5", "kurulSinav": "Kurul 5 / Kurul 5 çıkmış (final/büt bilgisi kaynakta belirtilmemiş)", "year": "2020-2021", "teacher": "Prof. Dr. Tahir KAHRAMAN", "target": "TIP215.37.1 - KARACİĞERİN KLİNİK BİYOKİMYASI", "source": "D2K5Bk Tahir+Çıkmışlar.pdf", "topic": "Karaciğer Biyokimyası", "question": "Karaciğerde kolestaz ve alkol kullanımında serum düzeyi yükselen enzim hangisidir?", "options": ["Kreatin kinaz", "Asit fosfataz", "Alkalen fosfataz", "Anjiyotensin dönüştürücü enzim", "Gama glutamiltransferaz"], "letters": ["A", "B", "C", "D", "E"], "correct": 4, "correctLetter": "E", "correctText": "Gama glutamiltransferaz"}, {"id": "q102", "globalNo": 102, "sourceNo": "8", "kurul": "Kurul 5", "kurulSinav": "Kurul 5 / Kurul 5 çıkmış (final/büt bilgisi kaynakta belirtilmemiş)", "year": "2020-2021", "teacher": "Prof. Dr. Tahir KAHRAMAN", "target": "TIP215.37.1 - KARACİĞERİN KLİNİK BİYOKİMYASI", "source": "D2K5Bk Tahir+Çıkmışlar.pdf", "topic": "Karaciğer Biyokimyası", "question": "Karaciğerin depolama fonksiyonları arasında hangisi yer almaz?", "options": ["Glikojen", "C vitamini", "Demir", "B12 vitamini", "D vitamini"], "letters": ["A", "B", "C", "D", "E"], "correct": 1, "correctLetter": "B", "correctText": "C vitamini"}, {"id": "q103", "globalNo": 103, "sourceNo": "9", "kurul": "Kurul 5", "kurulSinav": "Kurul 5 / Kurul 5 çıkmış (final/büt bilgisi kaynakta belirtilmemiş)", "year": "2020-2021", "teacher": "Prof. Dr. Tahir KAHRAMAN", "target": "TIP215.37.1 - KARACİĞERİN KLİNİK BİYOKİMYASI", "source": "D2K5Bk Tahir+Çıkmışlar.pdf", "topic": "Karaciğer Biyokimyası", "question": "Kronik karaciğer hastalıklarında (siroz) aşağıdaki yorumlardan hangisi doğrudur?", "options": ["Protrombin azalır, albumin değişmez", "Amonyak azalır", "Alfa 1 antitripsin azalır", "Alfa 2 globulin artar", "Albumin azalır, globulin artar"], "letters": ["A", "B", "C", "D", "E"], "correct": 4, "correctLetter": "E", "correctText": "Albumin azalır, globulin artar"}, {"id": "q104", "globalNo": 104, "sourceNo": "10", "kurul": "Kurul 5", "kurulSinav": "Kurul 5 / Kurul 5 çıkmış (final/büt bilgisi kaynakta belirtilmemiş)", "year": "2020-2021", "teacher": "Prof. Dr. Tahir KAHRAMAN", "target": "TIP215.37.1 - KARACİĞERİN KLİNİK BİYOKİMYASI", "source": "D2K5Bk Tahir+Çıkmışlar.pdf", "topic": "Karaciğer Biyokimyası", "question": "Serüloplazmin hangi hastalık belirticisidir?", "options": ["Wilson", "Gilbert", "Siroz", "Kolestaz", "Sarılık"], "letters": ["A", "B", "C", "D", "E"], "correct": 0, "correctLetter": "A", "correctText": "Wilson"}, {"id": "q105", "globalNo": 105, "sourceNo": "11", "kurul": "Kurul 5", "kurulSinav": "Kurul 5 / Kurul 5 çıkmış (final/büt bilgisi kaynakta belirtilmemiş)", "year": "2020-2021", "teacher": "Prof. Dr. Tahir KAHRAMAN", "target": "TIP215.37.1 - KARACİĞERİN KLİNİK BİYOKİMYASI", "source": "D2K5Bk Tahir+Çıkmışlar.pdf", "topic": "Klinik Enzimoloji", "question": "Non-alkolik karaciğer yağlanmasında serum aminotransferaz yüksekliği aşağıdaki durumlardan hangisinden etkilenmez?", "options": ["Yüksek BMI", "Yüksek serum trigliseritleri", "Yüksek HDL kolesterol", "Yüksek açlık insülini", "Yüksek bel çevresi"], "letters": ["A", "B", "C", "D", "E"], "correct": 2, "correctLetter": "C", "correctText": "Yüksek HDL kolesterol"}, {"id": "q106", "globalNo": 106, "sourceNo": "12", "kurul": "Kurul 5", "kurulSinav": "Kurul 5 / Kurul 5 çıkmış (final/büt bilgisi kaynakta belirtilmemiş)", "year": "2020-2021, 2022-2023", "teacher": "Prof. Dr. Tahir KAHRAMAN", "target": "TIP215.37.1 - KARACİĞERİN KLİNİK BİYOKİMYASI", "source": "D2K5Bk Tahir+Çıkmışlar.pdf", "topic": "Karaciğer Biyokimyası", "question": "Hangisi karaciğer hücre harabiyetini belirleyen testlerden biri değildir?", "options": ["Aspartat amino transferaz (AST, SGOT)", "Alanin amino transferaz (ALT, SGPT)", "Gama glutamiltransferaz (GGT)", "Laktat dehidrojenaz (LDH)", "Glutamat dehidrogenaz (GLDH)"], "letters": ["A", "B", "C", "D", "E"], "correct": 2, "correctLetter": "C", "correctText": "Gama glutamiltransferaz (GGT)"}, {"id": "q107", "globalNo": 107, "sourceNo": "13", "kurul": "Kurul 5", "kurulSinav": "Kurul 5 / Kurul 5 çıkmış (final/büt bilgisi kaynakta belirtilmemiş)", "year": "2021-2022", "teacher": "Prof. Dr. Tahir KAHRAMAN", "target": "TIP215.37.1 - KARACİĞERİN KLİNİK BİYOKİMYASI", "source": "D2K5Bk Tahir+Çıkmışlar.pdf", "topic": "Karaciğer Biyokimyası", "question": "Aşağıdakilerden hangisinin kan düzeyi karaciğerin sentez fonksiyonuyla ilgili bir göstergedir?", "options": ["ALP-Alkalen fosfataz", "AST-Aspartat aminotransferaz", "Protrombin zamanı tayini", "Direkt bilirubin", "Serum proteinleri"], "letters": ["A", "B", "C", "D", "E"], "correct": 4, "correctLetter": "E", "correctText": "Serum proteinleri"}, {"id": "q108", "globalNo": 108, "sourceNo": "14", "kurul": "Kurul 5", "kurulSinav": "Kurul 5 / Kurul 5 çıkmış (final/büt bilgisi kaynakta belirtilmemiş)", "year": "2021-2022", "teacher": "Prof. Dr. Tahir KAHRAMAN", "target": "TIP215.37.1 - KARACİĞERİN KLİNİK BİYOKİMYASI", "source": "D2K5Bk Tahir+Çıkmışlar.pdf", "topic": "Karaciğer Biyokimyası", "question": "Karaciğer yapım disfonksiyonlarını belirlemeye yönelik direkt test hangisidir?", "options": ["Serum glukoz testi", "Serum hippurik asit testi", "Protrombin zamanı tayini testi", "Serum kolesterol testi", "Serum kalsiyum testi"], "letters": ["A", "B", "C", "D", "E"], "correct": 2, "correctLetter": "C", "correctText": "Protrombin zamanı tayini testi"}, {"id": "q109", "globalNo": 109, "sourceNo": "15", "kurul": "Kurul 5", "kurulSinav": "Kurul 5 / Kurul 5 çıkmış (final/büt bilgisi kaynakta belirtilmemiş)", "year": "2021-2022", "teacher": "Prof. Dr. Tahir KAHRAMAN", "target": "TIP215.37.1 - KARACİĞERİN KLİNİK BİYOKİMYASI", "source": "D2K5Bk Tahir+Çıkmışlar.pdf", "topic": "Karaciğer Biyokimyası", "question": "Karaciğerde sadece hangi bileşenin sentezi gerçekleşir?", "options": ["Glukoz", "Kolesterol", "Üre", "Trigliserit", "Glikojen"], "letters": ["A", "B", "C", "D", "E"], "correct": 2, "correctLetter": "C", "correctText": "Üre"}, {"id": "q110", "globalNo": 110, "sourceNo": "16", "kurul": "Kurul 5", "kurulSinav": "Kurul 5 / Kurul 5 çıkmış (final/büt bilgisi kaynakta belirtilmemiş)", "year": "2021-2022", "teacher": "Prof. Dr. Tahir KAHRAMAN", "target": "TIP215.37.1 - KARACİĞERİN KLİNİK BİYOKİMYASI", "source": "D2K5Bk Tahir+Çıkmışlar.pdf", "topic": "Klinik Enzimoloji", "question": "Kreatin kinaz izoenzimlerinden hangisi kalp için spesifiktir?", "options": ["CK-1", "CK-2", "CK-3", "CK-4", "CK-5"], "letters": ["A", "B", "C", "D", "E"], "correct": 1, "correctLetter": "B", "correctText": "CK-2"}, {"id": "q111", "globalNo": 111, "sourceNo": "17", "kurul": "Kurul 5", "kurulSinav": "Kurul 5 / Kurul 5 çıkmış (final/büt bilgisi kaynakta belirtilmemiş)", "year": "2022-2023", "teacher": "Prof. Dr. Tahir KAHRAMAN", "target": "TIP215.37.1 - KARACİĞERİN KLİNİK BİYOKİMYASI", "source": "D2K5Bk Tahir+Çıkmışlar.pdf", "topic": "Karaciğer Biyokimyası", "question": "Deri ve vücutta kaşıntıya karaciğerde hangi metabolitin artması sebep olur?", "options": ["Kolesterol", "Konjuge bilirubin", "Amonyak", "Unkonjuge bilirubin", "Kenodeoksikolik asit"], "letters": ["A", "B", "C", "D", "E"], "correct": 4, "correctLetter": "E", "correctText": "Kenodeoksikolik asit"}, {"id": "q112", "globalNo": 112, "sourceNo": "18", "kurul": "Kurul 5", "kurulSinav": "Kurul 5 / Kurul 5 çıkmış (final/büt bilgisi kaynakta belirtilmemiş)", "year": "2022-2023", "teacher": "Prof. Dr. Tahir KAHRAMAN", "target": "TIP215.37.1 - KARACİĞERİN KLİNİK BİYOKİMYASI", "source": "D2K5Bk Tahir+Çıkmışlar.pdf", "topic": "Karaciğer Biyokimyası", "question": "Karaciğer hastalıklarında hepatosit hücre hasarı göstergesi olarak sıklıkla başvurulan karaciğer fonksiyon testi hangisidir?", "options": ["Asit fosfataz", "Direkt bilirubin", "Alkalen fosfataz (ALP)", "AST", "Pıhtılaşma faktörleri"], "letters": ["A", "B", "C", "D", "E"], "correct": 3, "correctLetter": "D", "correctText": "AST"}, {"id": "q113", "globalNo": 113, "sourceNo": "19", "kurul": "Kurul 5", "kurulSinav": "Kurul 5 / Kurul 5 çıkmış (final/büt bilgisi kaynakta belirtilmemiş)", "year": "2022-2023", "teacher": "Prof. Dr. Tahir KAHRAMAN", "target": "TIP215.37.1 - KARACİĞERİN KLİNİK BİYOKİMYASI", "source": "D2K5Bk Tahir+Çıkmışlar.pdf", "topic": "Karaciğer Biyokimyası", "question": "Karaciğerin yapım disfonksiyonunu belirleyen testler arasında hangisi yoktur?", "options": ["Kolinesteraz", "Kanama-pıhtılaşma zamanı", "Albümin", "Protrombin zamanı", "Alkalen fosfataz"], "letters": ["A", "B", "C", "D", "E"], "correct": 4, "correctLetter": "E", "correctText": "Alkalen fosfataz"}, {"id": "q114", "globalNo": 114, "sourceNo": "20", "kurul": "Kurul 5", "kurulSinav": "Kurul 5 / Kurul 5 çıkmış (final/büt bilgisi kaynakta belirtilmemiş)", "year": "2022-2023", "teacher": "Prof. Dr. Tahir KAHRAMAN", "target": "TIP215.37.1 - KARACİĞERİN KLİNİK BİYOKİMYASI", "source": "D2K5Bk Tahir+Çıkmışlar.pdf", "topic": "Klinik Enzimoloji", "question": "Kalpte artan basınca yanıt olarak kardiyomiyositler tarafından salgılanan nörohormon hangisidir?", "options": ["cTnI", "BDNF", "NT-proBNP", "CRP", "CK"], "letters": ["A", "B", "C", "D", "E"], "correct": 2, "correctLetter": "C", "correctText": "NT-proBNP"}, {"id": "q115", "globalNo": 115, "sourceNo": "21", "kurul": "Kurul 5", "kurulSinav": "Kurul 5 / Kurul 5 çıkmış (final/büt bilgisi kaynakta belirtilmemiş)", "year": "2023-2024", "teacher": "Prof. Dr. Tahir KAHRAMAN", "target": "TIP215.37.1 - KARACİĞERİN KLİNİK BİYOKİMYASI", "source": "D2K5Bk Tahir+Çıkmışlar.pdf", "topic": "Karaciğer Biyokimyası", "question": "Aşağıdakilerden hangisi ekstrahepatik kolestaza neden olur?", "options": ["Viral hepatit", "Alkolik hepatit", "Gebelik kolestazı", "Safra yolu tıkanıklığı", "Karaciğer sirozu"], "letters": ["A", "B", "C", "D", "E"], "correct": 3, "correctLetter": "D", "correctText": "Safra yolu tıkanıklığı"}, {"id": "q116", "globalNo": 116, "sourceNo": "22", "kurul": "Kurul 5", "kurulSinav": "Kurul 5 / Kurul 5 çıkmış (final/büt bilgisi kaynakta belirtilmemiş)", "year": "2023-2024", "teacher": "Prof. Dr. Tahir KAHRAMAN", "target": "TIP215.37.1 - KARACİĞERİN KLİNİK BİYOKİMYASI", "source": "D2K5Bk Tahir+Çıkmışlar.pdf", "topic": "Karaciğer Biyokimyası", "question": "Aşağıdakilerden hangisi karaciğerin çeşitli metabolik fonksiyonlarında bozulmayı gösteren testlerden değildir?", "options": ["Serum glukoz düzeyi tayini", "Serum NPN bileşiklerinin tayini", "Serum demir düzeyi tayini", "Serum total kolesterol düzeyi tayini", "Albümin"], "letters": ["A", "B", "C", "D", "E"], "correct": 4, "correctLetter": "E", "correctText": "Albümin"}, {"id": "q117", "globalNo": 117, "sourceNo": "23", "kurul": "Kurul 5", "kurulSinav": "Kurul 5 / Kurul 5 çıkmış (final/büt bilgisi kaynakta belirtilmemiş)", "year": "2023-2024, 2024-2025", "teacher": "Prof. Dr. Tahir KAHRAMAN", "target": "TIP215.37.1 - KARACİĞERİN KLİNİK BİYOKİMYASI", "source": "D2K5Bk Tahir+Çıkmışlar.pdf", "topic": "Karaciğer Biyokimyası", "question": "Kronik KC hasarı, portal siroz ve biliyer sirozda azalan değer hangisidir?", "options": ["Albumin", "Alfa 1 globulin", "Alfa 2 globulin", "Beta globulin", "Gama globulin"], "letters": ["A", "B", "C", "D", "E"], "correct": 0, "correctLetter": "A", "correctText": "Albumin"}, {"id": "q118", "globalNo": 118, "sourceNo": "24", "kurul": "Kurul 5", "kurulSinav": "Kurul 5 / Kurul 5 çıkmış (final/büt bilgisi kaynakta belirtilmemiş)", "year": "2024-2025", "teacher": "Prof. Dr. Tahir KAHRAMAN", "target": "TIP215.37.1 - KARACİĞERİN KLİNİK BİYOKİMYASI", "source": "D2K5Bk Tahir+Çıkmışlar.pdf", "topic": "Karaciğer Biyokimyası", "question": "Ekstrahepatik kolestazda artan değer hangisidir?", "options": ["CK-MB", "ALT", "AST", "GGT", "LDH"], "letters": ["A", "B", "C", "D", "E"], "correct": 3, "correctLetter": "D", "correctText": "GGT"}, {"id": "q119", "globalNo": 119, "sourceNo": "25", "kurul": "Kurul 5", "kurulSinav": "Kurul 5 / Kurul 5 çıkmış (final/büt bilgisi kaynakta belirtilmemiş)", "year": "2024-2025", "teacher": "Prof. Dr. Tahir KAHRAMAN", "target": "TIP215.37.1 - KARACİĞERİN KLİNİK BİYOKİMYASI", "source": "D2K5Bk Tahir+Çıkmışlar.pdf", "topic": "Karaciğer Biyokimyası", "question": "Glutamat dehidrogenaz ile ilgili hangisi doğrudur?", "options": ["Kalp kasında bulunur", "Böbrek yetmezliğinde artar", "Halotan toksisitesinde görülür", "Pankreas enzimidir", "Sadece eritrositlerde bulunur"], "letters": ["A", "B", "C", "D", "E"], "correct": 2, "correctLetter": "C", "correctText": "Halotan toksisitesinde görülür"}, {"id": "q120", "globalNo": 120, "sourceNo": "26", "kurul": "Kurul 5", "kurulSinav": "Kurul 5 / Kurul 5 çıkmış (final/büt bilgisi kaynakta belirtilmemiş)", "year": "2024-2025", "teacher": "Prof. Dr. Tahir KAHRAMAN", "target": "TIP215.37.1 - KARACİĞERİN KLİNİK BİYOKİMYASI", "source": "D2K5Bk Tahir+Çıkmışlar.pdf", "topic": "Karaciğer Biyokimyası", "question": "KC sentezlenmesini tayin etmek için hangisinden faydalanılmaz?", "options": ["Safra asitleri", "Protrombin zaman tayini", "Alfa 1 antitripsin", "Ferritin", "Serüloplazmin"], "letters": ["A", "B", "C", "D", "E"], "correct": 0, "correctLetter": "A", "correctText": "Safra asitleri"}, {"id": "q121", "globalNo": 121, "sourceNo": "27", "kurul": "Kurul 5", "kurulSinav": "Kurul 5 / Kurul 5 çıkmış (final/büt bilgisi kaynakta belirtilmemiş)", "year": "2024-2025", "teacher": "Prof. Dr. Tahir KAHRAMAN", "target": "TIP215.37.1 - KARACİĞERİN KLİNİK BİYOKİMYASI", "source": "D2K5Bk Tahir+Çıkmışlar.pdf", "topic": "Karaciğer Biyokimyası", "question": "KC tümörü ile ilgili hangi belirteç kullanılır?", "options": ["CA-125", "CEA", "AFP", "PSA", "CA 19-9"], "letters": ["A", "B", "C", "D", "E"], "correct": 2, "correctLetter": "C", "correctText": "AFP"}, {"id": "q122", "globalNo": 122, "sourceNo": "28", "kurul": "Kurul 5", "kurulSinav": "Kurul 5 / Kurul 5 çıkmış (final/büt bilgisi kaynakta belirtilmemiş)", "year": "2024-2025", "teacher": "Prof. Dr. Tahir KAHRAMAN", "target": "TIP215.37.1 - KARACİĞERİN KLİNİK BİYOKİMYASI", "source": "D2K5Bk Tahir+Çıkmışlar.pdf", "topic": "Klinik Enzimoloji", "question": "Kalpteki artan basınca yanıt olarak salgılanan nörohormon hangisidir?", "options": ["Renin", "Aldosteron", "ADH", "NT-proBNP", "Kortizol"], "letters": ["A", "B", "C", "D", "E"], "correct": 3, "correctLetter": "D", "correctText": "NT-proBNP"}, {"id": "q123", "globalNo": 123, "sourceNo": "29", "kurul": "Kurul 5", "kurulSinav": "Kurul 5 / Kurul sorusu", "year": "2025-2026", "teacher": "Prof. Dr. Tahir KAHRAMAN", "target": "TIP215.37.1 - KARACİĞERİN KLİNİK BİYOKİMYASI", "source": "cikmis_sorular_duzeltilmis_sikli_renkli.pdf, sayfa 259: Konu: Karaciğer depolama | Kaynak: Biyokimya Çıkmışları 25-26_260524_160430 (1).pdf s.16 | Güven: Yüksek | Önem:", "topic": "Karaciğer depolama", "question": "Aşağıdakilerden hangisi karaciğerde depolanmaz?", "options": ["C vitamini", "Glikojen", "Demir", "B12 vitamini", "A vitamini"], "letters": ["A", "B", "C", "D", "E"], "correct": 0, "correctLetter": "A", "correctText": "C vitamini"}, {"id": "q124", "globalNo": 124, "sourceNo": "30", "kurul": "Kurul 5", "kurulSinav": "Kurul 5 / Kurul sorusu", "year": "2025-2026", "teacher": "Prof. Dr. Tahir KAHRAMAN", "target": "TIP215.37.1 - KARACİĞERİN KLİNİK BİYOKİMYASI", "source": "cikmis_sorular_duzeltilmis_sikli_renkli.pdf, sayfa 260: Konu: Karaciğer enzimleri | Kaynak: Biyokimya Çıkmışları 25-26_260524_160430 (1).pdf s.16 | Güven: Yüksek | Önem:", "topic": "Karaciğer enzimleri", "question": "Karaciğer hücre hasarı için daha özgül kabul edilen aminotransferaz\nhangisidir?", "options": ["ALT", "CK-MB", "Amilaz", "Lipaz", "ALP"], "letters": ["A", "B", "C", "D", "E"], "correct": 0, "correctLetter": "A", "correctText": "ALT"}, {"id": "q125", "globalNo": 125, "sourceNo": "31", "kurul": "Kurul 5", "kurulSinav": "Kurul 5 / Kurul sorusu", "year": "2025-2026", "teacher": "Prof. Dr. Tahir KAHRAMAN", "target": "TIP215.37.1 - KARACİĞERİN KLİNİK BİYOKİMYASI", "source": "cikmis_sorular_duzeltilmis_sikli_renkli.pdf, sayfa 258: Konu: Karaciğer fonksiyonları | Kaynak: Biyokimya Çıkmışları 25-26_260524_160430 (1).pdf s.16 | Güven: Yüksek |", "topic": "Karaciğer fonksiyonları", "question": "Aşağıdakilerden hangisi karaciğerde sentezlenmez?", "options": ["Albumin/fibrinojen", "Safra asidi", "İmmünoglobulin", "Pıhtılaşma faktörleri", "Seruloplazmin"], "letters": ["A", "B", "C", "D", "E"], "correct": 2, "correctLetter": "C", "correctText": "İmmünoglobulin"}, {"id": "q126", "globalNo": 126, "sourceNo": "32", "kurul": "Kurul 5", "kurulSinav": "Kurul 5 / Kurul 5 çıkmış (final/büt bilgisi kaynakta belirtilmemiş)", "year": "2020-2021", "teacher": "Dr. Öğr. Ü. Mehmet KARA", "target": "TIP215.37.2 - VÜCUT SIVILARININ BİYOKİMYASI", "source": "D2K5Bk Tahir+Çıkmışlar.pdf", "topic": "Vücut Sıvılarının Biyokimyası", "question": "BOS IgG indeksinin yüksek olması aşağıdaki durumlardan hangisinin göstergesidir?", "options": ["BOS kaçağı", "Mantar enfeksiyonu", "Malignensi", "Normal BOS", "Multiple skleroz"], "letters": ["A", "B", "C", "D", "E"], "correct": 4, "correctLetter": "E", "correctText": "Multiple skleroz"}, {"id": "q127", "globalNo": 127, "sourceNo": "33", "kurul": "Kurul 5", "kurulSinav": "Kurul 5 / Kurul 5 çıkmış (final/büt bilgisi kaynakta belirtilmemiş)", "year": "2020-2021", "teacher": "Dr. Öğr. Ü. Mehmet KARA", "target": "TIP215.37.2 - VÜCUT SIVILARININ BİYOKİMYASI", "source": "D2K5Bk Tahir+Çıkmışlar.pdf", "topic": "Yaşlanma Biyokimyası", "question": "Yaşlanmada zararlı UV ışınları DNA üzerinde hangi bazda mutajenik dimerleşme ortaya çıkartır?", "options": ["Adenin", "Timin", "Urasil", "Sitozin", "Guanin"], "letters": ["A", "B", "C", "D", "E"], "correct": 1, "correctLetter": "B", "correctText": "Timin"}, {"id": "q128", "globalNo": 128, "sourceNo": "34", "kurul": "Kurul 5", "kurulSinav": "Kurul 5 / Kurul 5 çıkmış (final/büt bilgisi kaynakta belirtilmemiş)", "year": "2021-2022", "teacher": "Dr. Öğr. Ü. Mehmet KARA", "target": "TIP215.37.2 - VÜCUT SIVILARININ BİYOKİMYASI", "source": "D2K5Bk Tahir+Çıkmışlar.pdf", "topic": "Vücut Sıvılarının Biyokimyası", "question": "Hemorajik BOS varlığında aşağıdaki durumlardan hangisi gözlenmez?", "options": ["İlk toplamadan son toplama tüpüne kadar kan miktarı azalır veya temizlenir", "Toplama sırasında kan eşit olarak dağılır", "BOS in vivo defibrinasyon nedeniyle pıhtılaşmaz", "Xanthochromia mevcuttur", "Siderofaji durumu"], "letters": ["A", "B", "C", "D", "E"], "correct": 0, "correctLetter": "A", "correctText": "İlk toplamadan son toplama tüpüne kadar kan miktarı azalır veya temizlenir"}, {"id": "q129", "globalNo": 129, "sourceNo": "35", "kurul": "Kurul 5", "kurulSinav": "Kurul 5 / Kurul 5 çıkmış (final/büt bilgisi kaynakta belirtilmemiş)", "year": "2022-2023", "teacher": "Dr. Öğr. Ü. Mehmet KARA", "target": "TIP215.37.2 - VÜCUT SIVILARININ BİYOKİMYASI", "source": "D2K5Bk Tahir+Çıkmışlar.pdf", "topic": "Klinik Enzimoloji", "question": "Plevral efüzyonun transüda ve eksüda kaynağının belirlenmesi amacıyla hangi enzimin plevral sıvı/serum oranı dikkate alınır?", "options": ["Alkalen fosfataz", "Pirüvat dehidrojenaz", "Laktat dehidrojenaz", "Glukoz-6-fosfat dehidrojenaz", "Adenozin deaminaz"], "letters": ["A", "B", "C", "D", "E"], "correct": 2, "correctLetter": "C", "correctText": "Laktat dehidrojenaz"}, {"id": "q130", "globalNo": 130, "sourceNo": "36", "kurul": "Kurul 5", "kurulSinav": "Kurul 5 / Kurul 5 çıkmış (final/büt bilgisi kaynakta belirtilmemiş)", "year": "2022-2023", "teacher": "Dr. Öğr. Ü. Mehmet KARA", "target": "TIP215.37.2 - VÜCUT SIVILARININ BİYOKİMYASI", "source": "D2K5Bk Tahir+Çıkmışlar.pdf", "topic": "Vücut Sıvılarının Biyokimyası", "question": "Plevral sıvıda seviyesi 40 U/L’nin üzerinde olduğunda tüberküloz plöriti tanısı için yüksek duyarlılık ve özgüllüğe sahip enzim hangisidir?", "options": ["Adenozin deaminaz", "Ksantin oksidaz", "Laktat dehidrojenaz", "Asit fosfataz", "Alanin aminotransferaz"], "letters": ["A", "B", "C", "D", "E"], "correct": 0, "correctLetter": "A", "correctText": "Adenozin deaminaz"}, {"id": "q131", "globalNo": 131, "sourceNo": "37", "kurul": "Kurul 5", "kurulSinav": "Kurul 5 / Kurul 5 çıkmış (final/büt bilgisi kaynakta belirtilmemiş)", "year": "2023-2024", "teacher": "Dr. Öğr. Ü. Mehmet KARA", "target": "TIP215.37.2 - VÜCUT SIVILARININ BİYOKİMYASI", "source": "D2K5Bk Tahir+Çıkmışlar.pdf", "topic": "Vücut Sıvılarının Biyokimyası", "question": "Aşağıdakilerden hangisi Light kriterleri içerisinde yer almaz?", "options": ["Plevral sıvı protein / serum protein oranının > 0,5 olması", "Plevral sıvı LDH / serum LDH oranının > 0,6 olması", "Plevral sıvı LDH düzeyinin serum LDH üst sınırının 2/3’ünden fazla olması", "Plevral sıvı glukoz düzeyinin serum glukoz düzeyinden düşük olması", "Eksüda-transüda ayrımında kullanılması"], "letters": ["A", "B", "C", "D", "E"], "correct": 3, "correctLetter": "D", "correctText": "Plevral sıvı glukoz düzeyinin serum glukoz düzeyinden düşük olması"}, {"id": "q132", "globalNo": 132, "sourceNo": "38", "kurul": "Kurul 5", "kurulSinav": "Kurul 5 / Kurul 5 çıkmış (final/büt bilgisi kaynakta belirtilmemiş)", "year": "2023-2024", "teacher": "Dr. Öğr. Ü. Mehmet KARA", "target": "TIP215.37.2 - VÜCUT SIVILARININ BİYOKİMYASI", "source": "D2K5Bk Tahir+Çıkmışlar.pdf", "topic": "Vücut Sıvılarının Biyokimyası", "question": "Terde klor (Cl-) kantitatif analizi aşağıdaki hastalıklardan hangisinin tanısında kullanılır?", "options": ["Kalp yetmezliği", "Diabetes mellitus", "Kistik fibrozis", "Kronik böbrek yetmezliği", "Hipotiroidi"], "letters": ["A", "B", "C", "D", "E"], "correct": 2, "correctLetter": "C", "correctText": "Kistik fibrozis"}, {"id": "q133", "globalNo": 133, "sourceNo": "39", "kurul": "Kurul 5", "kurulSinav": "Kurul 5 / Kurul 5 çıkmış (final/büt bilgisi kaynakta belirtilmemiş)", "year": "2024-2025", "teacher": "Dr. Öğr. Ü. Mehmet KARA", "target": "TIP215.37.2 - VÜCUT SIVILARININ BİYOKİMYASI", "source": "D2K5Bk Tahir+Çıkmışlar.pdf", "topic": "Vücut Sıvılarının Biyokimyası", "question": "Plevral sıvı efüzyonunda sıvı protein / serum protein oranı 0,8’dir. Buna göre hangisi doğrudur?", "options": ["Transüdatif sıvıdır", "Kapiller geçirgenlik azalmıştır", "Eksüdatif sıvıdır", "Protein kaybı yoktur", "Hidrostatik basınç düşmüştür"], "letters": ["A", "B", "C", "D", "E"], "correct": 2, "correctLetter": "C", "correctText": "Eksüdatif sıvıdır"}, {"id": "q134", "globalNo": 134, "sourceNo": "40", "kurul": "Kurul 5", "kurulSinav": "Kurul 5 / Kurul 5 çıkmış (final/büt bilgisi kaynakta belirtilmemiş)", "year": "2020-2021", "teacher": "Dr. Öğr. Ü. Mehmet KARA", "target": "TIP215.37.3 - KLİNİK ENZİMOLOJİ", "source": "D2K5Bk Tahir+Çıkmışlar.pdf", "topic": "Klinik Enzimoloji", "question": "Hamilelik ve puberte döneminde aşağıdaki enzimlerden hangisinin artması iyi huyludur?", "options": ["Alfa-fetoprotein", "Gama glutamil transferaz", "Alkalen fosfataz", "Alanin aminotransferaz", "Asit fosfataz"], "letters": ["A", "B", "C", "D", "E"], "correct": 2, "correctLetter": "C", "correctText": "Alkalen fosfataz"}, {"id": "q135", "globalNo": 135, "sourceNo": "41", "kurul": "Kurul 5", "kurulSinav": "Kurul 5 / Kurul 5 çıkmış (final/büt bilgisi kaynakta belirtilmemiş)", "year": "2020-2021", "teacher": "Dr. Öğr. Ü. Mehmet KARA", "target": "TIP215.37.3 - KLİNİK ENZİMOLOJİ", "source": "D2K5Bk Tahir+Çıkmışlar.pdf", "topic": "Klinik Enzimoloji", "question": "İskelet kası hasarında aşağıdaki CK izoenzimlerinden hangisinde en fazla artış görülür?", "options": ["CK-MB", "CK-MM", "CK-BB", "CK-MN", "CK-MS"], "letters": ["A", "B", "C", "D", "E"], "correct": 1, "correctLetter": "B", "correctText": "CK-MM"}, {"id": "q136", "globalNo": 136, "sourceNo": "42", "kurul": "Kurul 5", "kurulSinav": "Kurul 5 / Kurul 5 çıkmış (final/büt bilgisi kaynakta belirtilmemiş)", "year": "2021-2022", "teacher": "Dr. Öğr. Ü. Mehmet KARA", "target": "TIP215.37.3 - KLİNİK ENZİMOLOJİ", "source": "D2K5Bk Tahir+Çıkmışlar.pdf", "topic": "Klinik Enzimoloji", "question": "Aşağıdaki patolojik durumlardan hangisinde serum CK aktivitesinde bir artış olmaz?", "options": ["Viral miyozit", "Polimiyozit", "Duchenne kas distrofisi", "Aşırı egzersiz", "Myastenia gravis"], "letters": ["A", "B", "C", "D", "E"], "correct": 4, "correctLetter": "E", "correctText": "Myastenia gravis"}, {"id": "q137", "globalNo": 137, "sourceNo": "43", "kurul": "Kurul 5", "kurulSinav": "Kurul 5 / Kurul 5 çıkmış (final/büt bilgisi kaynakta belirtilmemiş)", "year": "2021-2022", "teacher": "Dr. Öğr. Ü. Mehmet KARA", "target": "TIP215.37.3 - KLİNİK ENZİMOLOJİ", "source": "D2K5Bk Tahir+Çıkmışlar.pdf", "topic": "Klinik Enzimoloji", "question": "Progresif kas distrofisi ve polimiyozit gibi iskelet kasının primer hastalıklarının kliniğinde aşağıdaki enzimlerden hangisi önemlidir?", "options": ["Hekzokinaz", "Aldolaz", "Gliseraldehit dehidrojenaz", "Enolaz", "Pirüvat kinaz"], "letters": ["A", "B", "C", "D", "E"], "correct": 1, "correctLetter": "B", "correctText": "Aldolaz"}, {"id": "q138", "globalNo": 138, "sourceNo": "44", "kurul": "Kurul 5", "kurulSinav": "Kurul 5 / Kurul 5 çıkmış (final/büt bilgisi kaynakta belirtilmemiş)", "year": "2022-2023", "teacher": "Dr. Öğr. Ü. Mehmet KARA", "target": "TIP215.37.3 - KLİNİK ENZİMOLOJİ", "source": "D2K5Bk Tahir+Çıkmışlar.pdf", "topic": "Klinik Enzimoloji", "question": "Enzimlerden hangisinin referans aralığından yüksek düzeyleri yaşa bağlı olarak patolojik süreci yansıtmaz?", "options": ["Lipaz", "Amilaz", "5’-nükleotidaz", "Gama glutamil transferaz", "Alkalen fosfataz"], "letters": ["A", "B", "C", "D", "E"], "correct": 4, "correctLetter": "E", "correctText": "Alkalen fosfataz"}, {"id": "q139", "globalNo": 139, "sourceNo": "45", "kurul": "Kurul 5", "kurulSinav": "Kurul 5 / Kurul 5 çıkmış (final/büt bilgisi kaynakta belirtilmemiş)", "year": "2022-2023", "teacher": "Dr. Öğr. Ü. Mehmet KARA", "target": "TIP215.37.3 - KLİNİK ENZİMOLOJİ", "source": "D2K5Bk Tahir+Çıkmışlar.pdf", "topic": "Klinik Enzimoloji", "question": "Kreatin kinaz enziminin kliniği ile ilgili aşağıdaki bilgilerden hangisi yanlıştır?", "options": ["Aşırı egzersiz sonrasında iskelet kasında önemli miktarda CK-MB (CK-2) bulunabilir", "Myastenia gravis, multipl skleroz, poliomyelit ve Parkinson gibi nörojenik kas hastalıklarında serum enzim aktivitesi artmaz", "Serum CK aktivitesi hastalar yaşlandıkça ve hastalık sırasında çalışan kas kütlesi azaldıkça karakteristik olarak düşer", "CK-MB’nin pik yaptığı düzeyler enfarktüs büyüklüğünden bağımsız olarak görülür", "Viral miyozit, polimiyozit ve diğer enflamatuvar miyopatilerde yüksek CK değerleri görülür"], "letters": ["A", "B", "C", "D", "E"], "correct": 3, "correctLetter": "D", "correctText": "CK-MB’nin pik yaptığı düzeyler enfarktüs büyüklüğünden bağımsız olarak görülür"}, {"id": "q140", "globalNo": 140, "sourceNo": "46", "kurul": "Kurul 5", "kurulSinav": "Kurul 5 / Kurul 5 çıkmış (final/büt bilgisi kaynakta belirtilmemiş)", "year": "2023-2024", "teacher": "Dr. Öğr. Ü. Mehmet KARA", "target": "TIP215.37.3 - KLİNİK ENZİMOLOJİ", "source": "D2K5Bk Tahir+Çıkmışlar.pdf", "topic": "Klinik Enzimoloji", "question": "Aşağıdaki enzimlerden hangisinin fizyolojik yüksekliği her zaman patolojik bir durum göstermez?", "options": ["Aspartat aminotransferaz (AST)", "Alanin aminotransferaz (ALT)", "Laktat dehidrogenaz (LDH)", "Alkalen fosfataz (ALP)", "Gama glutamil transferaz (GGT)"], "letters": ["A", "B", "C", "D", "E"], "correct": 3, "correctLetter": "D", "correctText": "Alkalen fosfataz (ALP)"}, {"id": "q141", "globalNo": 141, "sourceNo": "47", "kurul": "Kurul 5", "kurulSinav": "Kurul 5 / Kurul 5 çıkmış (final/büt bilgisi kaynakta belirtilmemiş)", "year": "2023-2024", "teacher": "Dr. Öğr. Ü. Mehmet KARA", "target": "TIP215.37.3 - KLİNİK ENZİMOLOJİ", "source": "D2K5Bk Tahir+Çıkmışlar.pdf", "topic": "Klinik Enzimoloji", "question": "Aşağıdaki ilaçlardan hangisi akut miyokard infarktüsü (MI) ve derin ven trombozu (DVT) gibi tromboembolik durumların tedavisinde kullanılan trombolitik ajandır?", "options": ["Heparin", "Varfarin", "Streptokinaz", "Aspirin", "Klopidogrel"], "letters": ["A", "B", "C", "D", "E"], "correct": 2, "correctLetter": "C", "correctText": "Streptokinaz"}, {"id": "q142", "globalNo": 142, "sourceNo": "48", "kurul": "Kurul 5", "kurulSinav": "Kurul 5 / Kurul 5 çıkmış (final/büt bilgisi kaynakta belirtilmemiş)", "year": "2023-2024", "teacher": "Dr. Öğr. Ü. Mehmet KARA", "target": "TIP215.37.3 - KLİNİK ENZİMOLOJİ", "source": "D2K5Bk Tahir+Çıkmışlar.pdf", "topic": "Klinik Enzimoloji", "question": "İnsektisit (organofosfat) zehirlenmesinde düzeyi değerlendirilen enzim aşağıdakilerden hangisidir?", "options": ["Alkalen fosfataz (ALP)", "Aspartat aminotransferaz (AST)", "Kolinesteraz", "Kreatin kinaz (CK)", "Laktat dehidrogenaz (LDH)"], "letters": ["A", "B", "C", "D", "E"], "correct": 2, "correctLetter": "C", "correctText": "Kolinesteraz"}, {"id": "q143", "globalNo": 143, "sourceNo": "49", "kurul": "Kurul 5", "kurulSinav": "Kurul 5 / Kurul 5 çıkmış (final/büt bilgisi kaynakta belirtilmemiş)", "year": "2024-2025", "teacher": "Dr. Öğr. Ü. Mehmet KARA", "target": "TIP215.37.3 - KLİNİK ENZİMOLOJİ", "source": "D2K5Bk Tahir+Çıkmışlar.pdf", "topic": "Klinik Enzimoloji", "question": "Asit fosfataz aktivitesi için hangisi doğrudur?", "options": ["Karaciğer fonksiyon belirtecidir", "Osteolitik koşulların belirtecidir", "Böbrek fonksiyonunu gösterir", "Kalp hasarında artar", "Tiroid hormonunu gösterir"], "letters": ["A", "B", "C", "D", "E"], "correct": 1, "correctLetter": "B", "correctText": "Osteolitik koşulların belirtecidir"}];
+    const STORAGE_KEY = "biyokimya_143_soru_kombine_filtre_progress_v3";
+
+    let answers = Array(questions.length).fill(null);
+    let current = 0;
+    let activeKurul = "all";
+    let activeTeacher = "all";
+    let activeYear = "all";
+    let searchTerm = "";
+
+    const $ = id => document.getElementById(id);
+    const heroTotal = $("heroTotal");
+    const heroScore = $("heroScore");
+    const progress = $("progress");
+    const counter = $("counter");
+    const sectionEl = $("section");
+    const metaEl = $("meta");
+    const questionEl = $("question");
+    const optionsEl = $("options");
+    const feedbackEl = $("feedback");
+    const prevBtn = $("prevBtn");
+    const nextBtn = $("nextBtn");
+    const clearCacheBtn = $("clearCacheBtn");
+    const resetVisibleBtn = $("resetVisibleBtn");
+    const answeredCount = $("answeredCount");
+    const correctCount = $("correctCount");
+    const wrongCount = $("wrongCount");
+    const emptyCount = $("emptyCount");
+    const jumpGrid = $("jumpGrid");
+    const kurulButtons = $("kurulButtons");
+    const teacherButtons = $("teacherButtons");
+    const yearButtons = $("yearButtons");
+    const kurulSelect = $("kurulSelect");
+    const yearSelect = $("yearSelect");
+    const teacherSelect = $("teacherSelect");
+    const searchInput = $("searchInput");
+    const activeFilterSummary = $("activeFilterSummary");
+    const clearFiltersBtn = $("clearFiltersBtn");
+    const goFirstFilteredBtn = $("goFirstFilteredBtn");
+    const results = $("results");
+    const scoreCircle = $("scoreCircle");
+    const scoreText = $("scoreText");
+    const resultSubtitle = $("resultSubtitle");
+    const review = $("review");
+    const reviewToggleBtn = $("reviewToggleBtn");
+    const hideResultBtn = $("hideResultBtn");
+    const cacheNote = $("cacheNote");
+
+    function escapeHTML(str) {
+      return String(str ?? "")
+        .replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;")
+        .replaceAll('"',"&quot;").replaceAll("'","&#039;");
+    }
+
+    function normalize(str) {
+      return String(str ?? "")
+        .toLocaleLowerCase("tr-TR")
+        .normalize("NFKD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .replace(/ı/g, "i");
+    }
+
+    function displayTeacherName(name) {
+      if (!name || name === "Kazanım dosyasında net eşleşme yok") return "Hoca belirsiz";
+      if (name.includes("Mehmet")) return "Mehmet Hoca";
+      if (name.includes("Tahir")) return "Tahir Hoca";
+      if (name.includes("Eyüp")) return "Eyüp Hoca";
+      return name;
+    }
+
+    function filteredIndexes() {
+      const term = normalize(searchTerm.trim());
+      return questions
+        .map((q, i) => [q, i])
+        .filter(([q]) => activeKurul === "all" || q.kurul === activeKurul)
+        .filter(([q]) => activeYear === "all" || q.year === activeYear)
+        .filter(([q]) => activeTeacher === "all" || q.teacher === activeTeacher)
+        .filter(([q]) => {
+          if (!term) return true;
+          const haystack = normalize([
+            q.question, q.topic, q.target, q.source, q.teacher, q.kurul, q.year, q.kurulSinav,
+            ...(q.options || [])
+          ].join(" "));
+          return haystack.includes(term);
+        })
+        .map(([, i]) => i);
+    }
+
+    function ensureCurrentInFilter() {
+      const idxs = filteredIndexes();
+      if (!idxs.length) return;
+      if (!idxs.includes(current)) current = idxs[0];
+    }
+
+    function stats() {
+      const idxs = filteredIndexes();
+      let answered = 0, correct = 0, wrong = 0;
+      idxs.forEach(i => {
+        const a = answers[i];
+        if (a !== null && a !== undefined) {
+          answered++;
+          if (a === questions[i].correct) correct++;
+          else wrong++;
+        }
+      });
+      const percent = answered ? Math.round((correct / answered) * 100) : 0;
+      return {total: idxs.length, answered, correct, wrong, empty: idxs.length - answered, percent};
+    }
+
+    function saveState() {
+      const payload = {answers, current, activeKurul, activeTeacher, activeYear, searchTerm, savedAt: new Date().toISOString()};
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(payload)); } catch (e) {}
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return false;
+        const data = JSON.parse(raw);
+        if (Array.isArray(data.answers) && data.answers.length === questions.length) answers = data.answers;
+        if (Number.isInteger(data.current) && data.current >= 0 && data.current < questions.length) current = data.current;
+        if (typeof data.activeKurul === "string") activeKurul = data.activeKurul;
+        if (typeof data.activeTeacher === "string") activeTeacher = data.activeTeacher;
+        if (typeof data.activeYear === "string") activeYear = data.activeYear;
+        if (typeof data.searchTerm === "string") searchTerm = data.searchTerm;
+        return true;
+      } catch (e) {
+        return false;
+      }
+    }
+
+    function setSelectOptions(select, items, allLabel, currentValue, labelFn = x => x) {
+      select.innerHTML = "";
+      const all = document.createElement("option");
+      all.value = "all";
+      all.textContent = allLabel;
+      select.appendChild(all);
+      items.forEach(item => {
+        const opt = document.createElement("option");
+        opt.value = item.value;
+        opt.textContent = `${labelFn(item.value)} (${item.count})`;
+        select.appendChild(opt);
+      });
+      select.value = currentValue;
+      if (select.value !== currentValue) select.value = "all";
+    }
+
+    function countValues(field) {
+      const map = new Map();
+      questions.forEach(q => map.set(q[field], (map.get(q[field]) || 0) + 1));
+      return [...map.entries()].map(([value, count]) => ({value, count}));
+    }
+
+    function renderComboSelects() {
+      const kurullar = countValues("kurul").sort((a,b) => {
+        const na = parseInt((a.value.match(/\d+/)||[0])[0],10);
+        const nb = parseInt((b.value.match(/\d+/)||[0])[0],10);
+        return na - nb;
+      });
+      const years = countValues("year").sort((a,b) => {
+        const ay = parseInt((a.value.match(/\d{4}/)||["9999"])[0],10);
+        const by = parseInt((b.value.match(/\d{4}/)||["9999"])[0],10);
+        return by - ay || a.value.localeCompare(b.value, "tr");
+      });
+      const teacherOrder = [
+        "Dr. Öğr. Ü. Mehmet KARA",
+        "Prof. Dr. Tahir KAHRAMAN",
+        "Prof. Dr. Eyüp ALTINÖZ",
+        "Kazanım dosyasında net eşleşme yok"
+      ];
+      const teachers = countValues("teacher").sort((a,b) => teacherOrder.indexOf(a.value) - teacherOrder.indexOf(b.value));
+
+      setSelectOptions(kurulSelect, kurullar, "Tüm kurullar", activeKurul);
+      setSelectOptions(yearSelect, years, "Tüm yıllar", activeYear);
+      setSelectOptions(teacherSelect, teachers, "Tüm hocalar", activeTeacher, displayTeacherName);
+      searchInput.value = searchTerm;
+    }
+
+    function makeButton(label, count, active, onClick, wide=false) {
+      const b = document.createElement("button");
+      b.className = "filter-btn" + (active ? " active" : "") + (wide ? " wide" : "");
+      b.innerHTML = `${escapeHTML(label)} <span class="small">(${count})</span>`;
+      b.addEventListener("click", onClick);
+      return b;
+    }
+
+    function renderQuickButtons() {
+      kurulButtons.innerHTML = "";
+      yearButtons.innerHTML = "";
+      teacherButtons.innerHTML = "";
+
+      kurulButtons.appendChild(makeButton("Tüm kurullar", questions.length, activeKurul === "all", () => {
+        activeKurul = "all"; ensureCurrentInFilter(); saveState(); render();
+      }, true));
+      countValues("kurul").sort((a,b) => parseInt((a.value.match(/\d+/)||[0])[0],10) - parseInt((b.value.match(/\d+/)||[0])[0],10)).forEach(item => {
+        kurulButtons.appendChild(makeButton(item.value, item.count, activeKurul === item.value, () => {
+          activeKurul = item.value; ensureCurrentInFilter(); saveState(); render();
+        }));
+      });
+
+      yearButtons.appendChild(makeButton("Tüm yıllar", questions.length, activeYear === "all", () => {
+        activeYear = "all"; ensureCurrentInFilter(); saveState(); render();
+      }, true));
+      countValues("year").sort((a,b) => {
+        const ay = parseInt((a.value.match(/\d{4}/)||["9999"])[0],10);
+        const by = parseInt((b.value.match(/\d{4}/)||["9999"])[0],10);
+        return by - ay || a.value.localeCompare(b.value, "tr");
+      }).forEach(item => {
+        yearButtons.appendChild(makeButton(item.value, item.count, activeYear === item.value, () => {
+          activeYear = item.value; ensureCurrentInFilter(); saveState(); render();
+        }));
+      });
+
+      teacherButtons.appendChild(makeButton("Tüm hocalar", questions.length, activeTeacher === "all", () => {
+        activeTeacher = "all"; ensureCurrentInFilter(); saveState(); render();
+      }, true));
+      const teacherOrder = ["Dr. Öğr. Ü. Mehmet KARA","Prof. Dr. Tahir KAHRAMAN","Prof. Dr. Eyüp ALTINÖZ","Kazanım dosyasında net eşleşme yok"];
+      countValues("teacher").sort((a,b) => teacherOrder.indexOf(a.value) - teacherOrder.indexOf(b.value)).forEach(item => {
+        teacherButtons.appendChild(makeButton(displayTeacherName(item.value), item.count, activeTeacher === item.value, () => {
+          activeTeacher = item.value; ensureCurrentInFilter(); saveState(); render();
+        }));
+      });
+    }
+
+    function renderFilterSummary() {
+      const st = stats();
+      const parts = [
+        activeKurul === "all" ? "Tüm kurullar" : activeKurul,
+        activeYear === "all" ? "Tüm yıllar" : activeYear,
+        activeTeacher === "all" ? "Tüm hocalar" : displayTeacherName(activeTeacher),
+        searchTerm.trim() ? `Arama: “${searchTerm.trim()}”` : "Arama yok"
+      ];
+      activeFilterSummary.textContent = parts.join(" + ") + ` → ${st.total} soru`;
+    }
+
+    function renderJumpGrid() {
+      jumpGrid.innerHTML = "";
+      const idxs = filteredIndexes();
+      if (!idxs.length) {
+        jumpGrid.innerHTML = `<div class="small" style="grid-column:1 / -1;">Bu filtre/arama ile eşleşen soru yok.</div>`;
+        return;
+      }
+      idxs.forEach(i => {
+        const q = questions[i];
+        const b = document.createElement("button");
+        b.className = "jump";
+        if (i === current) b.classList.add("active");
+        if (answers[i] !== null && answers[i] !== undefined) {
+          b.classList.add(answers[i] === q.correct ? "done-ok" : "done-bad");
+        }
+        b.textContent = i + 1;
+        b.title = `${q.kurul} · ${q.year} · ${displayTeacherName(q.teacher)} · ${q.topic}`;
+        b.addEventListener("click", () => {
+          current = i; saveState(); render();
+        });
+        jumpGrid.appendChild(b);
+      });
+    }
+
+    function renderQuestion() {
+      const idxs = filteredIndexes();
+      if (!idxs.length) {
+        sectionEl.textContent = "Soru bulunamadı";
+        metaEl.innerHTML = "";
+        questionEl.textContent = "Seçili kurul + yıl + hoca + arama kombinasyonuyla eşleşen soru yok.";
+        optionsEl.innerHTML = "";
+        feedbackEl.className = "feedback";
+        feedbackEl.innerHTML = "";
+        prevBtn.disabled = true;
+        nextBtn.disabled = true;
+        counter.textContent = "0 soru";
+        heroTotal.textContent = "0";
+        heroScore.textContent = "0%";
+        answeredCount.textContent = "0";
+        correctCount.textContent = "0";
+        wrongCount.textContent = "0";
+        emptyCount.textContent = "0";
+        progress.style.width = "0%";
+        return;
+      }
+
+      ensureCurrentInFilter();
+      const q = questions[current];
+      const pos = idxs.indexOf(current);
+      const st = stats();
+
+      heroTotal.textContent = st.total;
+      heroScore.textContent = st.percent + "%";
+      progress.style.width = st.total ? ((st.answered / st.total) * 100) + "%" : "0%";
+      counter.textContent = `Soru ${pos + 1} / ${st.total} · Genel no: ${current + 1}`;
+
+      answeredCount.textContent = st.answered;
+      correctCount.textContent = st.correct;
+      wrongCount.textContent = st.wrong;
+      emptyCount.textContent = st.empty;
+
+      sectionEl.textContent = `${q.kurul} · ${q.year} · ${displayTeacherName(q.teacher)} · ${q.topic || "Konu belirtilmemiş"}`;
+      const metaRows = [
+        ["Genel soru no", q.globalNo],
+        ["Dosyadaki soru no", q.sourceNo],
+        ["Kurul / sınav türü", q.kurulSinav],
+        ["Yıl", q.year],
+        ["Hoca", q.teacher],
+        ["Hedef / konu", q.target],
+        ["Kaynak", q.source],
+        ["Konu", q.topic],
+      ];
+      metaEl.innerHTML = metaRows
+        .filter(([,v]) => String(v ?? "").trim())
+        .map(([k,v]) => `<div><b>${escapeHTML(k)}:</b> ${escapeHTML(v)}</div>`)
+        .join("");
+
+      questionEl.textContent = q.question;
+      optionsEl.innerHTML = "";
+
+      const selected = answers[current];
+      q.options.forEach((opt, idx) => {
+        const div = document.createElement("div");
+        div.className = "option";
+        if (selected !== null && selected !== undefined) {
+          div.classList.add("answered");
+          if (idx === q.correct) div.classList.add("correct");
+          if (idx === selected && selected !== q.correct) div.classList.add("wrong");
+        }
+        const letter = q.letters[idx] || String.fromCharCode(65 + idx);
+        div.innerHTML = `<span class="letter">${escapeHTML(letter)}</span><span class="option-text">${escapeHTML(opt)}</span>`;
+        div.addEventListener("click", () => {
+          answers[current] = idx; saveState(); render();
+        });
+        optionsEl.appendChild(div);
+      });
+
+      if (selected !== null && selected !== undefined) {
+        const correctLetter = q.letters[q.correct] || q.correctLetter || "";
+        const correctText = q.options[q.correct] || q.correctText || "";
+        if (selected === q.correct) {
+          feedbackEl.className = "feedback ok";
+          feedbackEl.innerHTML = `<b>Doğru.</b> Doğru cevap: <b>${escapeHTML(correctLetter)} şıkkı</b> — ${escapeHTML(correctText)}`;
+        } else {
+          feedbackEl.className = "feedback bad";
+          feedbackEl.innerHTML = `<b>Yanlış.</b> Doğru cevap: <b>${escapeHTML(correctLetter)} şıkkı</b> — ${escapeHTML(correctText)}`;
+        }
+      } else {
+        feedbackEl.className = "feedback";
+        feedbackEl.innerHTML = "";
+      }
+
+      prevBtn.disabled = pos <= 0;
+      nextBtn.disabled = false;
+      nextBtn.textContent = pos === idxs.length - 1 ? "Sonucu göster" : "Sonraki";
+    }
+
+    function renderReview() {
+      review.innerHTML = "";
+      filteredIndexes().forEach(i => {
+        const q = questions[i];
+        const selected = answers[i];
+        const selectedText = selected === null || selected === undefined
+          ? "Boş"
+          : `${q.letters[selected] || ""}) ${q.options[selected]}`;
+        const correctLetter = q.letters[q.correct] || q.correctLetter || "";
+        const item = document.createElement("div");
+        item.className = "review-item";
+        item.innerHTML = `
+          <div class="small"><b>${i + 1}. soru</b> · ${escapeHTML(q.kurul)} · ${escapeHTML(q.year)} · ${escapeHTML(displayTeacherName(q.teacher))} · ${escapeHTML(q.topic)}</div>
+          <div class="q">${escapeHTML(q.question)}</div>
+          <div class="small"><b>Senin cevabın:</b> ${escapeHTML(selectedText)}</div>
+          <div class="small"><b>Doğru cevap:</b> ${escapeHTML(correctLetter)}) ${escapeHTML(q.options[q.correct])}</div>
+          <div class="small"><b>Hedef/kazanım:</b> ${escapeHTML(q.target)}</div>
+        `;
+        review.appendChild(item);
+      });
+    }
+
+    function renderResults() {
+      const st = stats();
+      const score = st.total ? Math.round((st.correct / st.total) * 100) : 0;
+      const deg = Math.round((score / 100) * 360);
+      scoreText.textContent = score + "%";
+      scoreCircle.style.background = `conic-gradient(var(--primary) 0deg, var(--primary) ${deg}deg, #e8edf5 ${deg}deg)`;
+      resultSubtitle.textContent = `${st.total} soru üzerinden ${st.correct} doğru, ${st.wrong} yanlış, ${st.empty} boş.`;
+      results.style.display = "block";
+      renderReview();
+    }
+
+    function render() {
+      renderComboSelects();
+      renderQuickButtons();
+      renderQuestion();
+      renderFilterSummary();
+      renderJumpGrid();
+      renderReview();
+    }
+
+    kurulSelect.addEventListener("change", () => {
+      activeKurul = kurulSelect.value; ensureCurrentInFilter(); saveState(); results.style.display = "none"; render();
+    });
+    yearSelect.addEventListener("change", () => {
+      activeYear = yearSelect.value; ensureCurrentInFilter(); saveState(); results.style.display = "none"; render();
+    });
+    teacherSelect.addEventListener("change", () => {
+      activeTeacher = teacherSelect.value; ensureCurrentInFilter(); saveState(); results.style.display = "none"; render();
+    });
+    searchInput.addEventListener("input", () => {
+      searchTerm = searchInput.value; ensureCurrentInFilter(); saveState(); results.style.display = "none"; render();
+    });
+    clearFiltersBtn.addEventListener("click", () => {
+      activeKurul = "all"; activeYear = "all"; activeTeacher = "all"; searchTerm = ""; searchInput.value = "";
+      ensureCurrentInFilter(); saveState(); results.style.display = "none"; render();
+    });
+    goFirstFilteredBtn.addEventListener("click", () => {
+      const idxs = filteredIndexes();
+      if (idxs.length) { current = idxs[0]; saveState(); render(); }
+    });
+
+    prevBtn.addEventListener("click", () => {
+      const idxs = filteredIndexes();
+      const pos = idxs.indexOf(current);
+      if (pos > 0) { current = idxs[pos - 1]; saveState(); render(); }
+    });
+    nextBtn.addEventListener("click", () => {
+      const idxs = filteredIndexes();
+      const pos = idxs.indexOf(current);
+      if (pos < idxs.length - 1) { current = idxs[pos + 1]; saveState(); render(); }
+      else { renderResults(); }
+    });
+
+    clearCacheBtn.addEventListener("click", () => {
+      if (!confirm("Tüm cevaplar, filtreler ve kaldığın yer silinsin mi?")) return;
+      answers = Array(questions.length).fill(null);
+      current = 0; activeKurul = "all"; activeTeacher = "all"; activeYear = "all"; searchTerm = "";
+      searchInput.value = "";
+      localStorage.removeItem(STORAGE_KEY);
+      results.style.display = "none";
+      review.classList.add("hidden");
+      reviewToggleBtn.textContent = "Cevap dökümünü göster";
+      cacheNote.classList.remove("show");
+      render();
+    });
+
+    resetVisibleBtn.addEventListener("click", () => {
+      const idxs = filteredIndexes();
+      if (!confirm("Sadece şu anki filtrede görünen soruların cevapları silinsin mi?")) return;
+      idxs.forEach(i => answers[i] = null);
+      saveState();
+      results.style.display = "none";
+      render();
+    });
+
+    hideResultBtn.addEventListener("click", () => { results.style.display = "none"; });
+    reviewToggleBtn.addEventListener("click", () => {
+      review.classList.toggle("hidden");
+      reviewToggleBtn.textContent = review.classList.contains("hidden") ? "Cevap dökümünü göster" : "Cevap dökümünü gizle";
+    });
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return false;
+        const data = JSON.parse(raw);
+        if (Array.isArray(data.answers) && data.answers.length === questions.length) answers = data.answers;
+        if (Number.isInteger(data.current) && data.current >= 0 && data.current < questions.length) current = data.current;
+        if (typeof data.activeKurul === "string") activeKurul = data.activeKurul;
+        if (typeof data.activeTeacher === "string") activeTeacher = data.activeTeacher;
+        if (typeof data.activeYear === "string") activeYear = data.activeYear;
+        if (typeof data.searchTerm === "string") searchTerm = data.searchTerm;
+        return true;
+      } catch (e) { return false; }
+    }
+
+    const restored = loadState();
+    searchInput.value = searchTerm;
+    ensureCurrentInFilter();
+    if (restored) cacheNote.classList.add("show");
+    render();
+  </script>
+</body>
+</html>
